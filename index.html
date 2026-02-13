@@ -1,0 +1,3906 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kazaar — Global Search</title>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --purple: #7C3AED;
+      --purple-light: #A855F7;
+      --purple-glow: rgba(124, 58, 237, 0.3);
+      --purple-subtle: rgba(124, 58, 237, 0.08);
+      --green: #10B981;
+      --yellow: #F59E0B;
+      --red: #EF4444;
+      --blue: #3B82F6;
+      --sidebar-w: 240px;
+    }
+
+    /* Light theme (default) */
+    [data-theme="light"] {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F8F9FC;
+      --bg-tertiary: #F1F3F9;
+      --bg-sidebar: #FAFBFE;
+      --bg-card: #FFFFFF;
+      --bg-hover: rgba(124, 58, 237, 0.04);
+      --bg-input: #F3F4F8;
+      --bg-overlay: rgba(255,255,255,0.97);
+      --border-color: #E5E7EB;
+      --border-light: #F0F1F5;
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-tertiary: #6B7280;
+      --text-muted: #9CA3AF;
+      --text-on-dark: #FFFFFF;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.1);
+      --scrollbar-thumb: #D1D5DB;
+      --badge-bg: rgba(124, 58, 237, 0.08);
+      --badge-text: var(--purple);
+      --status-en-cours-bg: rgba(59, 130, 246, 0.1);
+      --status-en-cours-text: #2563EB;
+      --status-livre-bg: rgba(16, 185, 129, 0.1);
+      --status-livre-text: #059669;
+      --status-en-retard-bg: rgba(239, 68, 68, 0.1);
+      --status-en-retard-text: #DC2626;
+      --status-en-attente-bg: rgba(245, 158, 11, 0.1);
+      --status-en-attente-text: #D97706;
+      --status-production-bg: rgba(124, 58, 237, 0.1);
+      --status-production-text: #7C3AED;
+    }
+
+    /* Dark theme */
+    [data-theme="dark"] {
+      --bg-primary: #0A0E2A;
+      --bg-secondary: #131842;
+      --bg-tertiary: #1a2050;
+      --bg-sidebar: #0A0E2A;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-hover: rgba(255,255,255,0.06);
+      --bg-input: rgba(255,255,255,0.07);
+      --bg-overlay: rgba(10, 14, 42, 0.97);
+      --border-color: rgba(255,255,255,0.08);
+      --border-light: rgba(255,255,255,0.04);
+      --text-primary: #FFFFFF;
+      --text-secondary: #E5E7EB;
+      --text-tertiary: #9CA3AF;
+      --text-muted: #6B7280;
+      --text-on-dark: #FFFFFF;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+      --scrollbar-thumb: #4B5563;
+      --badge-bg: rgba(124, 58, 237, 0.3);
+      --badge-text: var(--purple-light);
+      --status-en-cours-bg: rgba(59, 130, 246, 0.15);
+      --status-en-cours-text: var(--blue);
+      --status-livre-bg: rgba(16, 185, 129, 0.15);
+      --status-livre-text: var(--green);
+      --status-en-retard-bg: rgba(239, 68, 68, 0.15);
+      --status-en-retard-text: var(--red);
+      --status-en-attente-bg: rgba(245, 158, 11, 0.15);
+      --status-en-attente-text: var(--yellow);
+      --status-production-bg: rgba(124, 58, 237, 0.15);
+      --status-production-text: var(--purple-light);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    #root { height: 100vh; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    @keyframes typing { 0% { width: 0; } 100% { width: 100%; } }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes thinkDot { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    @keyframes gradientMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+    .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    .slide-up { animation: slideUp 0.4s ease-out forwards; }
+    .slide-down { animation: slideDown 0.3s ease-out forwards; }
+    .scale-in { animation: scaleIn 0.2s ease-out forwards; }
+
+    /* Layout */
+    .app { display: flex; height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .sidebar-logo {
+      padding: 20px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .sidebar-logo h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+    }
+    .sidebar-logo span {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: -2px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+      font-weight: 500;
+      position: relative;
+    }
+    .nav-item:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .nav-item.active {
+      color: var(--purple);
+      background: rgba(124, 58, 237, 0.08);
+      border-right: 3px solid var(--purple);
+    }
+    .nav-item .icon { width: 20px; text-align: center; font-size: 16px; }
+    .nav-badge {
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: auto;
+      font-weight: 600;
+    }
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-color);
+    }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .sidebar-user-info { font-size: 13px; }
+    .sidebar-user-info .name { font-weight: 600; color: var(--text-primary); }
+    .sidebar-user-info .role { color: var(--text-muted); font-size: 11px; }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-secondary);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 16px 32px;
+      gap: 16px;
+    }
+    .persona-switcher {
+      display: flex;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .persona-btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      background: none;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .persona-btn:hover { color: var(--text-primary); }
+    .persona-btn.active {
+      background: var(--purple);
+      color: white;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+    }
+    .version-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .version-btn {
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .version-btn.v1 {
+      background: none;
+      color: var(--text-tertiary);
+    }
+    .version-btn.v1.active {
+      background: var(--blue);
+      color: white;
+    }
+    .version-btn.v2 {
+      background: none;
+      color: var(--text-tertiary);
+    }
+    .version-btn.v2.active {
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: white;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+    }
+
+    /* Homepage content */
+    .homepage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 32px;
+      overflow-y: auto;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding-top: 60px;
+      margin-bottom: 36px;
+      width: 100%;
+    }
+    .hero h2 {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-primary);
+    }
+    .hero p {
+      color: var(--text-tertiary);
+      font-size: 15px;
+    }
+
+    /* Search Bar */
+    .search-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto 40px;
+      position: relative;
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 4px 8px 4px 20px;
+      transition: all 0.3s;
+      box-shadow: var(--shadow-sm);
+    }
+    .search-bar:focus-within {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px var(--purple-glow), var(--shadow-md);
+    }
+    .search-icon { color: var(--text-muted); font-size: 18px; margin-right: 12px; }
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      padding: 14px 0;
+    }
+    .search-bar input::placeholder { color: var(--text-muted); }
+    .search-mode-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .search-mode-indicator.classic {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--blue);
+    }
+    .search-mode-indicator.ai {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(168, 85, 247, 0.2));
+      color: var(--purple-light);
+    }
+    .search-kbd {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 8px;
+    }
+    .kbd {
+      background: var(--bg-tertiary);
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: inherit;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Suggested prompts */
+    .suggested-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+    .prompt-chip {
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      box-shadow: var(--shadow-sm);
+    }
+    .prompt-chip:hover {
+      background: rgba(124, 58, 237, 0.08);
+      border-color: rgba(124, 58, 237, 0.3);
+      color: var(--purple);
+    }
+
+    /* Quick cards */
+    .quick-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .quick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .quick-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--purple-light));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .quick-card:hover {
+      border-color: rgba(124, 58, 237, 0.3);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    .quick-card:hover::before { opacity: 1; }
+    .quick-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+    .quick-card p { font-size: 13px; color: var(--text-tertiary); }
+    .quick-card-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(124, 58, 237, 0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    /* =================== V1 SEARCH RESULTS =================== */
+    .search-overlay {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-w);
+      right: 0;
+      bottom: 0;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(20px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .search-overlay-header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .search-overlay-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 800px;
+    }
+    .search-overlay-bar input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-overlay-bar input:focus {
+      border-color: var(--purple);
+    }
+    .close-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-tertiary);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .close-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .search-results-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* V1 Filters sidebar */
+    .filters-panel {
+      width: 260px;
+      border-right: 1px solid var(--border-color);
+      padding: 20px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .filter-section {
+      margin-bottom: 24px;
+    }
+    .filter-section h4 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
+      margin-bottom: 2px;
+    }
+    .filter-option:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .filter-option.active { background: rgba(124, 58, 237, 0.1); color: var(--purple); }
+    .filter-checkbox {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid var(--text-muted);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      color: white;
+    }
+    .filter-option.active .filter-checkbox {
+      background: var(--purple);
+      border-color: var(--purple);
+    }
+    .filter-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* V1 Results */
+    .results-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+    .results-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0;
+    }
+    .result-tab {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .result-tab:hover { color: var(--text-primary); }
+    .result-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--purple);
+    }
+    .result-tab .tab-count {
+      background: var(--bg-tertiary);
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+    .result-tab.active .tab-count {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      animation: fadeIn 0.3s ease-out forwards;
+      box-shadow: var(--shadow-sm);
+    }
+    .result-card:hover {
+      border-color: rgba(124, 58, 237, 0.2);
+      transform: translateX(4px);
+      box-shadow: var(--shadow-md);
+    }
+    .result-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .result-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .result-card-ref {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .result-card-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+    .result-card-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-badge.en-cours { background: var(--status-en-cours-bg); color: var(--status-en-cours-text); }
+    .status-badge.livre { background: var(--status-livre-bg); color: var(--status-livre-text); }
+    .status-badge.en-retard { background: var(--status-en-retard-bg); color: var(--status-en-retard-text); }
+    .status-badge.en-attente { background: var(--status-en-attente-bg); color: var(--status-en-attente-text); }
+    .status-badge.production { background: var(--status-production-bg); color: var(--status-production-text); }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .result-card:hover .result-actions { opacity: 1; }
+    .result-action-btn {
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .result-action-btn:hover {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: white;
+    }
+
+    /* =================== V2 AI SEARCH =================== */
+    .ai-search-overlay {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-w);
+      right: 0;
+      bottom: 0;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(24px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .ai-header {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ai-header .ai-badge {
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .ai-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px;
+      max-width: 850px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* AI Thinking */
+    .ai-thinking {
+      margin-bottom: 24px;
+    }
+    .thinking-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: var(--text-tertiary);
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    .thinking-step.active { color: var(--purple); }
+    .thinking-step.done { color: var(--green); }
+    .thinking-dots {
+      display: flex;
+      gap: 3px;
+      margin-left: 4px;
+    }
+    .thinking-dots span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--purple-light);
+      animation: thinkDot 1.4s infinite ease-in-out;
+    }
+    .thinking-dots span:nth-child(1) { animation-delay: 0s; }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    /* AI Answer Card */
+    .ai-answer-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      animation: slideUp 0.4s ease-out forwards;
+      box-shadow: var(--shadow-sm);
+    }
+    .ai-answer-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+    .ai-answer-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+    .ai-answer-text strong { color: var(--text-primary); font-weight: 600; }
+    .ai-answer-text .highlight {
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    /* Source references */
+    .ai-sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+    .ai-sources h4 {
+      width: 100%;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .source-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .source-chip:hover {
+      background: rgba(124, 58, 237, 0.08);
+      border-color: rgba(124, 58, 237, 0.3);
+      color: var(--purple);
+    }
+
+    /* KPI cards */
+    .ai-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .ai-kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .ai-kpi .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .ai-kpi .label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .ai-kpi.green .value { color: var(--green); }
+    .ai-kpi.yellow .value { color: var(--yellow); }
+    .ai-kpi.red .value { color: var(--red); }
+    .ai-kpi.purple .value { color: var(--purple-light); }
+    .ai-kpi.blue .value { color: var(--blue); }
+
+    /* Mini chart */
+    .ai-chart {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 120px;
+      padding-top: 20px;
+    }
+    .chart-bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 40px;
+      border-radius: 6px 6px 2px 2px;
+      transition: all 0.3s;
+      min-height: 4px;
+    }
+    .chart-bar:hover { opacity: 0.8; filter: brightness(1.2); }
+    .chart-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .chart-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+    .chart-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+    .chart-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* Follow-up suggestions */
+    .follow-ups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .follow-up-btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      color: var(--purple-light);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .follow-up-btn:hover {
+      background: rgba(124, 58, 237, 0.2);
+      border-color: rgba(124, 58, 237, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* AI Action proposals */
+    .ai-action-card {
+      background: rgba(124, 58, 237, 0.04);
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    .ai-action-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(124, 58, 237, 0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .ai-action-text {
+      flex: 1;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .ai-action-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .ai-action-confirm {
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--purple);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .ai-action-confirm:hover { background: var(--purple-light); }
+    .ai-action-dismiss {
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-tertiary);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .ai-action-dismiss:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* Confidence badge */
+    .confidence {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .confidence-bar {
+      width: 50px;
+      height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .confidence-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    /* Comparison table */
+    .ai-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    .ai-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .ai-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+    .ai-table tr:hover td { background: var(--bg-hover); }
+
+    /* Empty / Loading states */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 16px; color: var(--text-secondary); margin-bottom: 8px; }
+
+    /* Recent searches */
+    .recent-searches {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .recent-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+    .recent-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .recent-item .icon { font-size: 14px; width: 20px; text-align: center; }
+
+    /* V2 input area in overlay */
+    .ai-input-area {
+      padding: 16px 32px 24px;
+      border-top: 1px solid var(--border-color);
+      max-width: 850px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .ai-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 4px 8px 4px 18px;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+    .ai-input-bar:focus-within {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px var(--purple-glow);
+    }
+    .ai-input-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      padding: 12px 0;
+    }
+    .ai-input-bar input::placeholder { color: var(--text-muted); }
+    .ai-send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .ai-send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4); }
+
+    /* Order timeline for supplier v2 */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: var(--border-color);
+    }
+    .timeline-item {
+      position: relative;
+      padding: 10px 0 10px 16px;
+      font-size: 13px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 14px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--purple);
+      background: var(--bg-primary);
+    }
+    .timeline-item.done::before { background: var(--green); border-color: var(--green); }
+    .timeline-date { font-size: 11px; color: var(--text-muted); }
+    .timeline-title { color: var(--text-secondary); margin-top: 2px; }
+
+    /* Theme toggle switch */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.15s;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+    .theme-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .theme-switch {
+      width: 36px;
+      height: 20px;
+      background: var(--border-color);
+      border-radius: 10px;
+      position: relative;
+      transition: background 0.3s;
+    }
+    .theme-switch.dark { background: var(--purple); }
+    .theme-switch::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .theme-switch.dark::after {
+      transform: translateX(16px);
+    }
+
+    /* Documentation page */
+    .doc-page {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px;
+    }
+    .doc-page h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .doc-page .doc-subtitle {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      margin-bottom: 32px;
+    }
+    .doc-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .doc-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .doc-section h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .doc-section p, .doc-section li {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+    .doc-section ul {
+      padding-left: 20px;
+      margin: 8px 0;
+    }
+    .doc-section li { margin-bottom: 4px; }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+    .doc-table th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-color);
+    }
+    .doc-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+    .doc-table code {
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--purple);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .doc-code {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+    .doc-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .doc-badge.advertiser { background: rgba(59,130,246,0.1); color: #2563EB; }
+    .doc-badge.broker { background: rgba(124,58,237,0.1); color: #7C3AED; }
+    .doc-badge.supplier { background: rgba(16,185,129,0.1); color: #059669; }
+
+    /* View toggle for order listing */
+    .view-toggle {
+      display: flex;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+      margin-bottom: 16px;
+    }
+    .view-toggle-btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      background: none;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .view-toggle-btn:hover { color: var(--text-primary); }
+    .view-toggle-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Screenshot-style order list (table-like) */
+    .order-list-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: all 0.15s;
+      gap: 16px;
+    }
+    .order-list-row:hover { background: var(--bg-hover); }
+    .order-list-row .order-expand {
+      color: var(--text-muted);
+      font-size: 12px;
+      width: 20px;
+      flex-shrink: 0;
+    }
+    .order-list-row .order-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .order-list-row .order-ref {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      margin-left: 8px;
+      font-weight: 400;
+    }
+    .order-list-row .order-meta-cell {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      min-width: 100px;
+    }
+    .order-list-row .order-meta-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .order-list-row .order-actions-cell {
+      display: flex;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .order-list-row:hover .order-actions-cell { opacity: 1; }
+    .order-action-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-tertiary);
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    .order-action-icon:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+    .order-status-group {
+      margin-bottom: 24px;
+    }
+    .order-status-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .order-status-count {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Tooltip on chips */
+    .prompt-chip-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .prompt-chip-tooltip {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: var(--bg-primary);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+      z-index: 100;
+    }
+    .prompt-chip-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-top-color: var(--text-primary);
+    }
+    .prompt-chip-wrapper:hover .prompt-chip-tooltip {
+      opacity: 1;
+    }
+
+    /* Grouped sections view */
+    .search-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .search-section {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    .search-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .search-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .search-section-count {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .search-section-see-all {
+      font-size: 12px;
+      color: var(--purple);
+      cursor: pointer;
+      font-weight: 500;
+      background: none;
+      border: none;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .search-section-see-all:hover {
+      background: rgba(124, 58, 237, 0.08);
+    }
+
+    /* Back button for entity detail view */
+    .back-to-all {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--purple);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      transition: all 0.15s;
+    }
+    .back-to-all:hover {
+      background: rgba(124, 58, 237, 0.08);
+    }
+
+    /* Task status badges */
+    .status-badge.a-faire { background: rgba(245, 158, 11, 0.1); color: #D97706; }
+    .status-badge.terminee { background: rgba(16, 185, 129, 0.1); color: #059669; }
+
+    /* Entity type filter chips */
+    .entity-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .entity-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; border: 1.5px solid;
+      background: transparent;
+    }
+    .entity-chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .entity-chip.active { color: white !important; }
+    .entity-chip .chip-icon { font-size: 13px; }
+
+    /* Entity icon in result cards */
+    .entity-type-icon {
+      width: 34px; height: 34px; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+    }
+    .entity-type-icon.order { background: rgba(16, 185, 129, 0.1); }
+    .entity-type-icon.product { background: rgba(239, 68, 68, 0.1); }
+    .entity-type-icon.document { background: rgba(59, 130, 246, 0.1); }
+    .entity-type-icon.task { background: rgba(245, 158, 11, 0.1); }
+    .entity-type-icon.message { background: rgba(139, 92, 246, 0.1); }
+    .entity-type-icon.contact { background: rgba(107, 114, 128, 0.1); }
+
+    /* Action badge on cards */
+    .action-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+      background: rgba(124, 58, 237, 0.1); color: var(--purple);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      animation: pulse-action 2s ease-in-out infinite;
+    }
+    @keyframes pulse-action {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Recent items section */
+    .recent-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+    .recent-section h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+    .recent-item {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .recent-item:hover { background: var(--bg-hover); }
+    .recent-item-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--bg-tertiary); }
+    .recent-item-label { flex: 1; font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .recent-item-ref { font-size: 11px; color: var(--text-muted); margin-left: 8px; }
+    .recent-item-time { font-size: 11px; color: var(--text-muted); }
+
+    /* Quick links in search initial state */
+    .search-quick-links { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+    .search-quick-link {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px;
+      cursor: pointer; transition: background 0.2s; font-size: 13px; color: var(--text-secondary);
+    }
+    .search-quick-link:hover { background: var(--bg-hover); }
+    .search-quick-link .link-icon { font-size: 16px; color: var(--text-muted); }
+
+    /* No results in section */
+    .no-results-hint {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .no-results-hint .icon { font-size: 36px; margin-bottom: 10px; display: block; }
+
+    /* V2 Brief card */
+    .brief-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      animation: slideUp 0.4s ease-out forwards;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .brief-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--purple-light), var(--blue));
+    }
+    .brief-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .brief-field {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .brief-field-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .brief-field-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .brief-field.ai-filled { border-color: rgba(124, 58, 237, 0.3); }
+    .brief-field.ai-filled .brief-field-label {
+      color: var(--purple);
+    }
+    .brief-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .brief-btn-primary {
+      flex: 1;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .brief-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4); }
+    .brief-btn-secondary {
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .brief-btn-secondary:hover { background: var(--bg-hover); border-color: rgba(124, 58, 237, 0.3); }
+
+    /* Intent badge */
+    .intent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .intent-badge.analytics { background: rgba(59, 130, 246, 0.1); color: #2563EB; }
+    .intent-badge.brief { background: rgba(124, 58, 237, 0.1); color: #7C3AED; }
+    .intent-badge.alert { background: rgba(239, 68, 68, 0.1); color: #DC2626; }
+    .intent-badge.planning { background: rgba(16, 185, 129, 0.1); color: #059669; }
+
+    /* Price estimate */
+    .price-estimate {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), rgba(59, 130, 246, 0.05));
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .price-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--purple);
+    }
+    .price-detail {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+    }
+    .price-detail strong { color: var(--text-secondary); }
+
+    /* Similar orders */
+    .similar-orders {
+      display: flex;
+      gap: 10px;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+    .similar-order-chip {
+      flex-shrink: 0;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .similar-order-chip:hover { border-color: rgba(124, 58, 237, 0.3); background: rgba(124, 58, 237, 0.05); }
+    .similar-order-chip .order-id { font-weight: 600; color: var(--text-primary); }
+    .similar-order-chip .order-desc { color: var(--text-muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ============ MOCK DATA ============
+    const PERSONAS = {
+      advertiser: { name: 'Julie', company: 'Altavia', role: 'Advertiser', initials: 'JA' },
+      broker: { name: 'Marc', company: 'Kazaar', role: 'Broker', initials: 'MK' },
+      supplier: { name: 'Pierre', company: 'ImprimExpress', role: 'Supplier', initials: 'PI' },
+    };
+
+    const PLACEHOLDERS = {
+      advertiser: 'Rechercher commandes, produits, documents...',
+      broker: 'Rechercher clients, commandes, fournisseurs...',
+      supplier: 'Rechercher commandes, specs, documents...',
+    };
+
+    const SUGGESTED = {
+      advertiser: [
+        'Campagne Noel 2025', 'KZ-2025-0142', 'DEV-2025-0087',
+        'BAT Carrefour janvier', 'Kakemono 200x80', 'Factures ce trimestre'
+      ],
+      broker: [
+        'Commandes Altavia', 'PO-2025-0034', 'En attente validation BAT',
+        'Projet Leclerc Q4', 'Imprimeur leaflet A5'
+      ],
+      supplier: [
+        'Commandes en production', 'KZ-2025-1234', 'REF-ALT-2025-001',
+        'Fichiers a telecharger', 'Commandes a venir'
+      ],
+    };
+
+    const AI_PROMPTS = {
+      advertiser: [
+        'Quel est le statut de ma derniere commande ?',
+        'Combien ai-je depense ce trimestre ?',
+        'Je veux 5000 flyers A5 mat 350g pour une campagne Noel',
+        'Resume de mes commandes en attente avec les raisons',
+      ],
+      broker: [
+        'Quels clients ont des commandes a risque cette semaine ?',
+        'Compare la perf livraison de mes 3 top fournisseurs',
+        'Resume executif du portefeuille Altavia',
+        'Quels projets sont bloques en attente de validation ?',
+      ],
+      supplier: [
+        'Quelles commandes arrivent la semaine prochaine ?',
+        'Mon taux de refus BAT ce trimestre vs le precedent',
+        'Quel est mon volume prevu pour fevrier ?',
+        'Estime le cout pour 10 000 leaflets A5 couche 250g',
+      ],
+    };
+
+    // --- V2 Intent Detection ---
+    function detectIntent(query) {
+      const q = (query || '').toLowerCase();
+
+      // Brief / product request intent
+      const briefPatterns = [
+        /\bje veux\b/, /\bje voudrais\b/, /\bje cherche\b/, /\bbesoin de\b/,
+        /\b\d+\s*(flyers?|posters?|brochures?|leaflets?|kakemonos?|plv)\b/,
+        /\bestime.*cout\b/, /\bcout.*pour\b/, /\bprix.*pour\b/, /\bcombien.*pour\b/,
+        /\bdevis\b.*\b(pour|de)\b/, /\bcommander\b/, /\blancer.*commande\b/,
+      ];
+      if (briefPatterns.some(p => p.test(q))) return 'brief';
+
+      // Alert / risk intent
+      const alertPatterns = [
+        /\brisque\b/, /\bretard\b/, /\bbloque\b/, /\bproble?me\b/,
+        /\balerte\b/, /\burgent\b/, /\battente\b.*\b(depuis|trop)\b/,
+        /\brelancer\b/, /\bimpact\b/,
+      ];
+      if (alertPatterns.some(p => p.test(q))) return 'alert';
+
+      // Planning / timeline intent
+      const planningPatterns = [
+        /\bsemaine\s+prochaine\b/, /\bplanning\b/, /\bcalendrier\b/,
+        /\barrivent?\b/, /\bprevue?\b/, /\bvolume\b.*\b(prevu|fevrier|janvier|mars)\b/,
+        /\btimeline\b/, /\ba venir\b/,
+      ];
+      if (planningPatterns.some(p => p.test(q))) return 'planning';
+
+      // Analytics / metrics intent (default for question-type queries)
+      const analyticsPatterns = [
+        /\bcombien\b/, /\bstatut\b/, /\bresume\b/, /\brecap\b/,
+        /\bcompare\b/, /\bperformance?\b/, /\btaux\b/, /\bbudget\b/,
+        /\bdepense\b/, /\bmeilleur\b/, /\bportefeuille\b/, /\brapport\b/,
+        /^quel/, /\banalyse\b/,
+      ];
+      if (analyticsPatterns.some(p => p.test(q))) return 'analytics';
+
+      // Default
+      return 'analytics';
+    }
+
+    // Thinking steps per intent
+    const THINKING_STEPS = {
+      analytics: [
+        { icon: '\uD83D\uDD0D', text: 'Recherche dans les donnees...' },
+        { icon: '\uD83D\uDCCA', text: 'Analyse et aggregation...' },
+        { icon: '\uD83D\uDCC8', text: 'Calcul des metriques...' },
+        { icon: '\u2705', text: 'Reponse prete' },
+      ],
+      brief: [
+        { icon: '\uD83D\uDD0D', text: 'Analyse de votre demande produit...' },
+        { icon: '\uD83D\uDCCB', text: 'Construction du brief technique...' },
+        { icon: '\uD83D\uDCB0', text: 'Estimation tarifaire...' },
+        { icon: '\u2705', text: 'Brief pret' },
+      ],
+      alert: [
+        { icon: '\uD83D\uDD0D', text: 'Scan des commandes...' },
+        { icon: '\u26A0\uFE0F', text: 'Detection des anomalies...' },
+        { icon: '\uD83D\uDCCB', text: 'Analyse des impacts...' },
+        { icon: '\u2705', text: 'Rapport pret' },
+      ],
+      planning: [
+        { icon: '\uD83D\uDD0D', text: 'Recherche des commandes...' },
+        { icon: '\uD83D\uDCC5', text: 'Construction du planning...' },
+        { icon: '\uD83D\uDCCB', text: 'Verification des specs...' },
+        { icon: '\u2705', text: 'Planning pret' },
+      ],
+    };
+
+    // Confidence per intent
+    const CONFIDENCE_MAP = {
+      analytics: { value: 94, color: 'var(--green)' },
+      brief: { value: 88, color: 'var(--green)' },
+      alert: { value: 96, color: 'var(--green)' },
+      planning: { value: 91, color: 'var(--green)' },
+    };
+
+    // Intent labels
+    const INTENT_LABELS = {
+      analytics: { label: 'Analyse', icon: '\uD83D\uDCCA' },
+      brief: { label: 'Brief Produit', icon: '\uD83D\uDCCB' },
+      alert: { label: 'Alerte', icon: '\u26A0\uFE0F' },
+      planning: { label: 'Planning', icon: '\uD83D\uDCC5' },
+    };
+
+    const MOCK_ORDERS = [
+      { id: 'KZ-2025-0142', extId: 'EXT-2025-ALT-001', devisId: 'DEV-2025-0087', poId: 'PO-2025-0034', refId: 'REF-ALT-2025-001', blId: 'BL-2025-0019', name: 'Campagne Noel 2025 — Lot Flyers', status: 'en-cours', statusLabel: 'En cours', client: 'Altavia', date: '12 Jan 2025', delivery: '22 Jan 2025', type: 'Flyer A5', qty: '15 000', needsAction: true, actionLabel: 'Valider BAT' },
+      { id: 'KZ-2025-0139', extId: 'EXT-2025-LEC-014', devisId: 'DEV-2025-0092', poId: 'PO-2025-0041', refId: 'REF-LEC-2025-003', blId: null, name: 'PLV Kakemono Leclerc Q1', status: 'en-attente', statusLabel: 'En attente BAT', client: 'Leclerc', date: '08 Jan 2025', delivery: '28 Jan 2025', type: 'Kakemono 200x80', qty: '250', needsAction: true, actionLabel: 'Approuver devis' },
+      { id: 'KZ-2025-0128', extId: 'EXT-2025-CAR-007', devisId: 'DEV-2025-0078', poId: 'PO-2025-0029', refId: 'REF-CAR-2025-002', blId: null, name: 'Brochures Produit — Gamme Bio', status: 'en-cours', statusLabel: 'En cours', client: 'Carrefour', date: '03 Jan 2025', delivery: '18 Jan 2025', type: 'Brochure A4', qty: '5 000', needsAction: false },
+      { id: 'KZ-2025-0115', extId: 'EXT-2024-AUC-022', devisId: 'DEV-2025-0065', poId: 'PO-2025-0022', refId: 'REF-AUC-2024-015', blId: 'BL-2025-0012', name: 'Posters Promo Soldes Hiver', status: 'livre', statusLabel: 'Livre', client: 'Auchan', date: '22 Dec 2024', delivery: '02 Jan 2025', type: 'Poster 60x80', qty: '800', needsAction: false },
+      { id: 'KZ-2025-0098', extId: 'EXT-2024-ALT-019', devisId: 'DEV-2025-0051', poId: 'PO-2025-0018', refId: 'REF-ALT-2024-012', blId: null, name: 'Leaflets Offre Speciale Janvier', status: 'production', statusLabel: 'En production', client: 'Altavia', date: '15 Dec 2024', delivery: '25 Jan 2025', type: 'Leaflet A5', qty: '25 000', needsAction: false },
+    ];
+
+    // Recent items (simulated browsing history)
+    const RECENT_ITEMS = [
+      { type: 'order', icon: '\uD83D\uDCE6', label: 'Campagne Noel 2025 — Lot Flyers', ref: 'KZ-2025-0142', time: 'Il y a 2h' },
+      { type: 'document', icon: '\uD83D\uDCC4', label: 'BAT_Flyer_Noel_v3.pdf', ref: 'BAT', time: 'Il y a 3h' },
+      { type: 'product', icon: '\uD83D\uDED2', label: 'Flyer A5 — 350g mat', ref: 'Catalogue', time: 'Hier' },
+    ];
+
+    // Entity type filter chips (inspired by Figma design)
+    const ENTITY_CHIPS = [
+      { id: 'orders', label: 'Commande', icon: '\uD83D\uDCE6', color: '#10B981', borderColor: '#10B981' },
+      { id: 'products', label: 'Produit', icon: '\uD83D\uDED2', color: '#EF4444', borderColor: '#EF4444' },
+      { id: 'documents', label: 'Document', icon: '\uD83D\uDCC4', color: '#3B82F6', borderColor: '#3B82F6' },
+      { id: 'tasks', label: 'Tache', icon: '\u26A1', color: '#F59E0B', borderColor: '#F59E0B' },
+      { id: 'messages', label: 'Message', icon: '\uD83D\uDCAC', color: '#8B5CF6', borderColor: '#8B5CF6' },
+      { id: 'contacts', label: 'Contact', icon: '\uD83D\uDC64', color: '#6B7280', borderColor: '#6B7280' },
+    ];
+
+    const MOCK_DOCUMENTS = [
+      { name: 'BAT_Flyer_Noel_v3.pdf', order: 'KZ-2025-0142', devisId: 'DEV-2025-0087', type: 'BAT', date: '11 Jan 2025' },
+      { name: 'Devis_Kakemono_Leclerc.pdf', order: 'KZ-2025-0139', devisId: 'DEV-2025-0092', type: 'Devis', date: '06 Jan 2025' },
+      { name: 'Facture_F2025-0089.pdf', order: 'KZ-2025-0115', devisId: 'DEV-2025-0065', type: 'Facture', date: '23 Dec 2024' },
+    ];
+
+    const MOCK_PRODUCTS = [
+      { name: 'Flyer A5 — 350g mat', specs: '148x210mm, quadri R/V, mat', price: '0.08 EUR/u' },
+      { name: 'Kakemono 200x80cm', specs: 'Bache 450g, impression HD', price: '42 EUR/u' },
+      { name: 'Brochure A4 12 pages', specs: '210x297mm, agrafee, couche 170g', price: '0.85 EUR/u' },
+      { name: 'Poster 60x80cm', specs: 'Couche 200g, quadri R, pelliculage mat', price: '1.20 EUR/u' },
+    ];
+
+    const MOCK_MESSAGES = [
+      { sender: 'Sophie Martin', subject: 'Validation BAT Flyer Noel v3', snippet: 'Le BAT v3 du flyer Noel est pret pour validation...', project: 'KZ-2025-0142', date: 'Il y a 2h' },
+      { sender: 'Fournisseur PrintPro', subject: 'Mise a jour delai Brochures Bio', snippet: 'Retard prevu de 3 jours sur la commande Brochures Bio...', project: 'KZ-2025-0128', date: 'Hier' },
+    ];
+
+    const MOCK_TASKS = [
+      { title: 'Valider BAT Flyer Noel v3', order: 'KZ-2025-0142', assignee: 'Julie (Altavia)', dueDate: '15 Jan 2025', status: 'a-faire', statusLabel: 'A faire' },
+      { title: 'Approuver devis Kakemono Leclerc', order: 'KZ-2025-0139', assignee: 'Julie (Altavia)', dueDate: '12 Jan 2025', status: 'a-faire', statusLabel: 'A faire' },
+      { title: 'Confirmer reception Posters Soldes', order: 'KZ-2025-0115', assignee: 'Julie (Altavia)', dueDate: '28 Dec 2024', status: 'terminee', statusLabel: 'Terminee' },
+      { title: 'Review specs Leaflets Janvier', order: 'KZ-2025-0098', assignee: 'Marc (Kazaar)', dueDate: '18 Dec 2024', status: 'en-cours', statusLabel: 'En cours' },
+    ];
+
+    // Tooltip labels for ID-type suggestions
+    const ID_TOOLTIPS = {
+      'KZ-': 'ID Commande',
+      'EXT-': 'ID Externe',
+      'DEV-': 'ID Devis',
+      'PO-': 'ID Purchase Order',
+      'REF-': 'ID Reference',
+      'BL-': 'Bon de Livraison',
+    };
+    const getIdTooltip = (text) => {
+      for (const [prefix, label] of Object.entries(ID_TOOLTIPS)) {
+        if (text.startsWith(prefix)) return label;
+      }
+      return null;
+    };
+
+    // ============ COMPONENTS ============
+
+    // Sidebar
+    function Sidebar({ persona, activePage, onNavigate, theme, onToggleTheme }) {
+      const p = PERSONAS[persona];
+      const navItems = [
+        { icon: '\u2302', label: 'Home', id: 'home' },
+        { icon: '\uD83D\uDD0D', label: 'Search', id: 'home' },
+        { icon: '\uD83D\uDCDA', label: 'Documentation', id: 'docs' },
+      ];
+      return (
+        <div className="sidebar">
+          <div className="sidebar-logo">
+            <div>
+              <h1>KAZAAR</h1>
+              <span>Global Search</span>
+            </div>
+          </div>
+          <div className="sidebar-nav">
+            {navItems.map((item, i) => (
+              <div key={i} className={`nav-item ${(item.label === 'Home' && activePage === 'home') || (item.label === 'Documentation' && activePage === 'docs') ? 'active' : ''}`}
+                onClick={() => onNavigate(item.id)}
+                style={{ cursor: 'pointer' }}
+              >
+                <span className="icon">{item.icon}</span>
+                {item.label}
+              </div>
+            ))}
+          </div>
+          <div style={{ padding: '8px 12px', borderTop: '1px solid var(--border-color)' }}>
+            <div className="theme-toggle" onClick={onToggleTheme}>
+              <span>{theme === 'light' ? '\u2600' : '\uD83C\uDF19'}</span>
+              <span style={{ flex: 1, fontSize: 13 }}>{theme === 'light' ? 'Light' : 'Dark'}</span>
+              <div className={`theme-switch ${theme === 'dark' ? 'dark' : ''}`} />
+            </div>
+          </div>
+          <div className="sidebar-footer">
+            <div className="sidebar-user">
+              <div className="sidebar-avatar">{p.initials}</div>
+              <div className="sidebar-user-info">
+                <div className="name">{p.name}</div>
+                <div className="role">{p.company}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // V1 Search Results
+    // Search filtering logic
+    function filterItems(q) {
+      const s = q.toLowerCase().trim();
+      if (!s) return { orders: MOCK_ORDERS, products: MOCK_PRODUCTS, documents: MOCK_DOCUMENTS, messages: MOCK_MESSAGES, tasks: MOCK_TASKS, contacts: [{ name: 'Sophie Martin', role: 'Account Manager', company: 'Kazaar', email: 's.martin@kazaar.com' }] };
+
+      const orders = MOCK_ORDERS.filter(o =>
+        o.id.toLowerCase().includes(s) || o.extId.toLowerCase().includes(s) || o.devisId.toLowerCase().includes(s) || o.poId.toLowerCase().includes(s) || o.refId.toLowerCase().includes(s) || (o.blId && o.blId.toLowerCase().includes(s)) ||
+        o.name.toLowerCase().includes(s) || o.client.toLowerCase().includes(s) || o.type.toLowerCase().includes(s) || o.statusLabel.toLowerCase().includes(s)
+      );
+      const products = MOCK_PRODUCTS.filter(p =>
+        p.name.toLowerCase().includes(s) || p.specs.toLowerCase().includes(s)
+      );
+      const documents = MOCK_DOCUMENTS.filter(d =>
+        d.name.toLowerCase().includes(s) || d.devisId.toLowerCase().includes(s) || d.order.toLowerCase().includes(s) || d.type.toLowerCase().includes(s)
+      );
+      const messages = MOCK_MESSAGES.filter(m =>
+        m.subject.toLowerCase().includes(s)
+      );
+      const tasks = MOCK_TASKS.filter(t =>
+        t.title.toLowerCase().includes(s) || t.order.toLowerCase().includes(s) || t.assignee.toLowerCase().includes(s)
+      );
+      const allContacts = [{ name: 'Sophie Martin', role: 'Account Manager', company: 'Kazaar', email: 's.martin@kazaar.com' }];
+      const contacts = allContacts.filter(c =>
+        c.name.toLowerCase().includes(s) || c.company.toLowerCase().includes(s) || c.role.toLowerCase().includes(s)
+      );
+      return { orders, products, documents, messages, tasks, contacts };
+    }
+
+    function V1SearchResults({ query, onClose, persona }) {
+      const [detailView, setDetailView] = useState(null);
+      const [searchInput, setSearchInput] = useState(query);
+      const [activeFilters, setActiveFilters] = useState([]);
+      const [entityFilter, setEntityFilter] = useState(null); // null = show all, 'orders'|'products'|... = filter
+
+      const toggleFilter = (f) => {
+        setActiveFilters(prev => prev.includes(f) ? prev.filter(x => x !== f) : [...prev, f]);
+      };
+
+      const toggleEntityFilter = (id) => {
+        setEntityFilter(prev => prev === id ? null : id);
+      };
+
+      const results = filterItems(searchInput);
+      const totalResults = results.orders.length + results.products.length + results.documents.length + results.messages.length + results.tasks.length + results.contacts.length;
+
+      const sections = [
+        { id: 'orders', icon: '\uD83D\uDCE6', label: 'Commandes', items: results.orders, max: 2 },
+        { id: 'products', icon: '\uD83D\uDCCB', label: 'Catalogue', items: results.products, max: 2 },
+        { id: 'documents', icon: '\uD83D\uDCC4', label: 'Documents', items: results.documents, max: 2 },
+        { id: 'messages', icon: '\uD83D\uDCAC', label: 'Messages', items: results.messages, max: 2 },
+        { id: 'tasks', icon: '\u26A1', label: 'Tasks', items: results.tasks, max: 2 },
+        { id: 'contacts', icon: '\uD83D\uDC64', label: 'Contacts', items: results.contacts, max: 2 },
+      ].filter(s => s.items.length > 0);
+
+      const renderOrderCard = (o, i) => (
+        <div key={i} className="result-card" style={{ animationDelay: `${i * 0.05}s` }}>
+          <div className="result-card-header">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div className="entity-type-icon order">{'\uD83D\uDCE6'}</div>
+              <div>
+                <span className={`status-badge ${o.status}`} style={{ marginBottom: 4, display: 'inline-block' }}>{o.statusLabel}</span>
+                <div className="result-card-title">{o.name}</div>
+                <div className="result-card-ref">ID: {o.id} · {'\uD83D\uDCC5'} Livraison: {o.delivery} · Ext: {o.extId}</div>
+              </div>
+            </div>
+            {o.needsAction && <span className="action-badge">{'\u26A1'} {o.actionLabel}</span>}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6, marginLeft: 44 }}>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-tertiary)', padding: '2px 8px', borderRadius: 4 }}>Devis: {o.devisId}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-tertiary)', padding: '2px 8px', borderRadius: 4 }}>PO: {o.poId}</span>
+            <span style={{ fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-tertiary)', padding: '2px 8px', borderRadius: 4 }}>Ref: {o.refId}</span>
+            {o.blId && <span style={{ fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-tertiary)', padding: '2px 8px', borderRadius: 4 }}>BL: {o.blId}</span>}
+          </div>
+          <div className="result-card-meta" style={{ marginLeft: 44 }}>
+            <span>{'\uD83C\uDFE2'} {o.client}</span>
+            <span>{'\uD83D\uDCE6'} {o.type}</span>
+            <span>Qty: {o.qty}</span>
+          </div>
+        </div>
+      );
+
+      const renderProductCard = (p, i) => (
+        <div key={i} className="result-card" style={{ animationDelay: `${i * 0.05}s` }}>
+          <div className="result-card-header">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div className="entity-type-icon product">{'\uD83D\uDED2'}</div>
+              <div>
+                <div className="result-card-title">{p.name}</div>
+                <div className="result-card-meta" style={{ marginTop: 4 }}><span>{p.specs}</span></div>
+              </div>
+            </div>
+            <span style={{ color: 'var(--purple)', fontSize: 13, fontWeight: 600 }}>{p.price}</span>
+          </div>
+        </div>
+      );
+
+      const renderDocCard = (d, i) => (
+        <div key={i} className="result-card" style={{ animationDelay: `${i * 0.05}s` }}>
+          <div className="result-card-header">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div className="entity-type-icon document">{'\uD83D\uDCC4'}</div>
+              <div>
+                <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+                  <span className="status-badge en-cours">{d.type}</span>
+                </div>
+                <div className="result-card-title">{d.name}</div>
+                <div className="result-card-ref">Commande {d.order} | Devis {d.devisId}</div>
+                <div className="result-card-meta" style={{ marginTop: 4 }}>
+                  <span>{'\uD83D\uDCC5'} {d.date}</span>
+                  <span style={{ fontSize: 11, color: 'var(--text-muted)', fontStyle: 'italic' }}>Recherche par titre uniquement</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderMessageCard = (m, i) => (
+        <div key={i} className="result-card" style={{ animationDelay: `${i * 0.05}s` }}>
+          <div className="result-card-header">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div className="entity-type-icon message">{'\uD83D\uDCAC'}</div>
+              <div>
+                <div className="result-card-title">{m.subject}</div>
+                <div className="result-card-ref">De: {m.sender} · Projet {m.project}</div>
+              </div>
+            </div>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.date}</span>
+          </div>
+        </div>
+      );
+
+      const renderTaskCard = (t, i) => (
+        <div key={i} className="result-card" style={{ animationDelay: `${i * 0.05}s` }}>
+          <div className="result-card-header">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div className="entity-type-icon task">{'\u26A1'}</div>
+              <div>
+                <span className={`status-badge ${t.status}`} style={{ marginBottom: 4, display: 'inline-block' }}>{t.statusLabel}</span>
+                <div className="result-card-title">{t.title}</div>
+                <div className="result-card-ref">Commande {t.order}</div>
+                <div className="result-card-meta" style={{ marginTop: 4 }}>
+                  <span>{'\uD83D\uDC64'} {t.assignee}</span>
+                  <span>{'\uD83D\uDCC5'} Echeance: {t.dueDate}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderContactCard = (c, i) => (
+        <div key={i} className="result-card" style={{ animationDelay: `${i * 0.05}s` }}>
+          <div className="result-card-header">
+            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <div className="entity-type-icon contact">{'\uD83D\uDC64'}</div>
+              <div>
+                <div className="result-card-title">{c.name}</div>
+                <div className="result-card-ref">{c.role} · {c.company}</div>
+                <div className="result-card-meta" style={{ marginTop: 4 }}>
+                  <span>{'\u2709'} {c.email}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
+      const renderMap = {
+        orders: renderOrderCard,
+        products: renderProductCard,
+        documents: renderDocCard,
+        messages: renderMessageCard,
+        tasks: renderTaskCard,
+        contacts: renderContactCard,
+      };
+
+      const renderFiltersForDetail = () => {
+        if (detailView === 'orders') return (
+          <div className="filters-panel">
+            <div className="filter-section">
+              <h4>Statut</h4>
+              {[
+                { id: 'en-cours', label: 'En cours' },
+                { id: 'en-attente', label: 'En attente validation' },
+                { id: 'livre', label: 'Livre' },
+                { id: 'production', label: 'En production' },
+              ].map(f => (
+                <div key={f.id} className={`filter-option ${activeFilters.includes(f.id) ? 'active' : ''}`} onClick={() => toggleFilter(f.id)}>
+                  <div className="filter-checkbox">{activeFilters.includes(f.id) ? '\u2713' : ''}</div>
+                  {f.label}
+                </div>
+              ))}
+            </div>
+            <div className="filter-section">
+              <h4>Periode</h4>
+              {['Ce mois', 'Ce trimestre', 'Cette annee'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+            <div className="filter-section">
+              <h4>Type de produit</h4>
+              {['Flyer', 'Kakemono', 'Brochure', 'Poster', 'Leaflet'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+            {persona === 'broker' && (
+              <div className="filter-section">
+                <h4>Client</h4>
+                {['Altavia', 'Leclerc', 'Carrefour', 'Auchan'].map(c => (
+                  <div key={c} className="filter-option"><div className="filter-checkbox"></div>{c}</div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+        if (detailView === 'products') return (
+          <div className="filters-panel">
+            <div className="filter-section">
+              <h4>Type</h4>
+              {['Flyer', 'Kakemono', 'Brochure', 'Poster', 'Leaflet'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+            <div className="filter-section">
+              <h4>Format</h4>
+              {['A5', 'A4', 'A3', '60x80', '200x80'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+          </div>
+        );
+        if (detailView === 'documents') return (
+          <div className="filters-panel">
+            <div className="filter-section">
+              <h4>Type document</h4>
+              {['BAT', 'Devis', 'Facture', 'Bon de commande'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+            <div className="filter-section">
+              <h4>Periode</h4>
+              {['Ce mois', 'Ce trimestre', 'Cette annee'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+          </div>
+        );
+        if (detailView === 'tasks') return (
+          <div className="filters-panel">
+            <div className="filter-section">
+              <h4>Statut</h4>
+              {['A faire', 'En cours', 'Terminee'].map(f => (
+                <div key={f} className="filter-option"><div className="filter-checkbox"></div>{f}</div>
+              ))}
+            </div>
+          </div>
+        );
+        return null;
+      };
+
+      // Apply entity filter to sections
+      const filteredSections = entityFilter ? sections.filter(s => s.id === entityFilter) : sections;
+
+      // Check if we have a search query
+      const hasQuery = searchInput && searchInput.trim().length > 0;
+
+      return (
+        <div className="search-overlay">
+          <div className="search-overlay-header">
+            <div className="search-overlay-bar">
+              <span style={{ fontSize: 18, color: 'var(--text-tertiary)' }}>{'\uD83D\uDD0D'}</span>
+              <input autoFocus value={searchInput} onChange={e => { setSearchInput(e.target.value); setDetailView(null); setEntityFilter(null); }} placeholder="Rechercher par nom, ID commande, ID devis, PO, reference..." />
+              <div className="search-mode-indicator classic">
+                {'\uD83D\uDD0D'} Classic
+              </div>
+              <button className="close-btn" onClick={onClose}>x</button>
+            </div>
+
+            {/* Entity filter chips — always visible */}
+            <div className="entity-chips">
+              {ENTITY_CHIPS.map(chip => {
+                const isActive = entityFilter === chip.id;
+                const chipCount = hasQuery ? (results[chip.id] || []).length : 0;
+                return (
+                  <div
+                    key={chip.id}
+                    className={`entity-chip ${isActive ? 'active' : ''}`}
+                    style={{
+                      borderColor: chip.borderColor,
+                      color: isActive ? '#fff' : chip.color,
+                      background: isActive ? chip.color : 'transparent',
+                    }}
+                    onClick={() => toggleEntityFilter(chip.id)}
+                  >
+                    <span className="chip-icon">{chip.icon}</span>
+                    {chip.label}
+                    {hasQuery && chipCount > 0 && (
+                      <span style={{ fontSize: 10, opacity: 0.8, marginLeft: 2 }}>({chipCount})</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {hasQuery && <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>{totalResults} resultat{totalResults !== 1 ? 's' : ''} pour "{searchInput}"{entityFilter && <span> · Filtre: <strong>{ENTITY_CHIPS.find(c => c.id === entityFilter)?.label}</strong> <span style={{ cursor: 'pointer', color: 'var(--purple)' }} onClick={() => setEntityFilter(null)}>✕</span></span>}</div>}
+          </div>
+          <div className="search-results-body">
+            {detailView && renderFiltersForDetail()}
+            <div className="results-panel">
+
+              {/* Initial state — no search query yet */}
+              {!hasQuery && !detailView && (
+                <div style={{ padding: '8px 0' }}>
+                  {/* Recent items */}
+                  <div className="recent-section" style={{ borderTop: 'none', marginTop: 0, paddingTop: 0 }}>
+                    <h4>{'\uD83D\uDD53'} Recent</h4>
+                    {RECENT_ITEMS.map((item, i) => (
+                      <div key={i} className="recent-item">
+                        <div className={`recent-item-icon`} style={{ background: ENTITY_CHIPS.find(c => c.id === item.type + 's')?.color ? `${ENTITY_CHIPS.find(c => c.id === item.type + 's')?.color}15` : 'var(--bg-tertiary)' }}>
+                          {item.icon}
+                        </div>
+                        <div className="recent-item-label">{item.label}</div>
+                        <div className="recent-item-ref">{item.ref}</div>
+                        <div className="recent-item-time">{item.time}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Quick links */}
+                  <div className="search-quick-links">
+                    <div className="search-quick-link">
+                      <span className="link-icon">{'\uD83D\uDD0D'}</span>
+                      Recherche avancee
+                      <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)' }}>Filtres, date, statut...</span>
+                    </div>
+                    <div className="search-quick-link">
+                      <span className="link-icon">{'\u26A1'}</span>
+                      Mes taches
+                      <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)', background: 'rgba(239,68,68,0.1)', padding: '1px 8px', borderRadius: 10 }}>3 en attente</span>
+                    </div>
+                    <div className="search-quick-link">
+                      <span className="link-icon">{'\uD83D\uDCE5'}</span>
+                      Ma boite de reception
+                      <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text-muted)', background: 'rgba(59,130,246,0.1)', padding: '1px 8px', borderRadius: 10 }}>2 non lus</span>
+                    </div>
+                    <div className="search-quick-link">
+                      <span className="link-icon">{'\uD83D\uDCC4'}</span>
+                      Documents recents
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Grouped sections view (default — with search query) */}
+              {hasQuery && !detailView && (
+                <div className="search-sections">
+                  {filteredSections.length === 0 && totalResults === 0 && (
+                    <div className="no-results-hint">
+                      <span className="icon">{'\uD83D\uDD0D'}</span>
+                      <h3>Aucun resultat pour "{searchInput}"</h3>
+                      <p>Essayez un autre terme, un ID de commande (KZ-...), de devis (DEV-...) ou de PO (PO-...)</p>
+                    </div>
+                  )}
+                  {filteredSections.length === 0 && totalResults > 0 && entityFilter && (
+                    <div className="no-results-hint">
+                      <span className="icon">{ENTITY_CHIPS.find(c => c.id === entityFilter)?.icon || '\uD83D\uDD0D'}</span>
+                      <h3>Aucun resultat dans "{ENTITY_CHIPS.find(c => c.id === entityFilter)?.label}"</h3>
+                      <p>Essayez un autre filtre ou <span style={{ color: 'var(--purple)', cursor: 'pointer' }} onClick={() => setEntityFilter(null)}>voir tous les resultats</span></p>
+                    </div>
+                  )}
+                  {filteredSections.map((section, si) => (
+                    <div key={section.id} className="search-section" style={{ animationDelay: `${si * 0.08}s` }}>
+                      <div className="search-section-header">
+                        <div className="search-section-title">
+                          <span>{section.icon}</span>
+                          {section.label}
+                          <span className="search-section-count">{section.items.length}</span>
+                        </div>
+                        {section.items.length > section.max && (
+                          <button className="search-section-see-all" onClick={() => setDetailView(section.id)}>
+                            Voir tout ({section.items.length}) {'\u2192'}
+                          </button>
+                        )}
+                      </div>
+                      {section.items.slice(0, section.max).map((item, i) => renderMap[section.id](item, i))}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Detail view for a specific entity */}
+              {detailView && (() => {
+                const section = sections.find(s => s.id === detailView);
+                const items = section ? section.items : [];
+                const sectionMeta = { orders: 'Commandes', products: 'Catalogue', documents: 'Documents', messages: 'Messages', tasks: 'Tasks', contacts: 'Contacts' };
+                return (
+                  <div>
+                    <button className="back-to-all" onClick={() => setDetailView(null)}>
+                      {'\u2190'} Retour aux resultats
+                    </button>
+                    <div className="results-tabs">
+                      {sections.map(s => (
+                        <button key={s.id} className={`result-tab ${detailView === s.id ? 'active' : ''}`} onClick={() => setDetailView(s.id)}>
+                          {s.icon} {sectionMeta[s.id]}
+                          <span className="tab-count">{s.items.length}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {items.map((item, i) => renderMap[detailView](item, i))}
+                    {items.length === 0 && (
+                      <div className="no-results-hint">
+                        <span className="icon">{'\uD83D\uDCED'}</span>
+                        <p>Aucun resultat dans cette categorie</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // V2 AI Search
+    function V2AISearch({ query, onClose, persona }) {
+      const [thinkingPhase, setThinkingPhase] = useState(0);
+      const [showAnswer, setShowAnswer] = useState(false);
+      const [followUpQuery, setFollowUpQuery] = useState('');
+      const [currentQuery, setCurrentQuery] = useState(query || AI_PROMPTS[persona][0]);
+      const [conversationHistory, setConversationHistory] = useState([]);
+
+      const intent = detectIntent(currentQuery);
+      const confidence = CONFIDENCE_MAP[intent];
+      const intentLabel = INTENT_LABELS[intent];
+      const steps = THINKING_STEPS[intent];
+
+      useEffect(() => {
+        setThinkingPhase(0);
+        setShowAnswer(false);
+        const timers = [
+          setTimeout(() => setThinkingPhase(1), 400),
+          setTimeout(() => setThinkingPhase(2), 1200),
+          setTimeout(() => setThinkingPhase(3), 2000),
+          setTimeout(() => { setThinkingPhase(4); setShowAnswer(true); }, 2600),
+        ];
+        return () => timers.forEach(clearTimeout);
+      }, [currentQuery]);
+
+      const handleFollowUp = (q) => {
+        if (!q || !q.trim()) return;
+        setConversationHistory(prev => [...prev, { query: currentQuery, intent }]);
+        setCurrentQuery(q.trim());
+        setFollowUpQuery('');
+      };
+
+      const handleFollowUpKey = (e) => {
+        if (e.key === 'Enter') handleFollowUp(followUpQuery);
+      };
+
+      const renderAnswer = () => {
+        if (intent === 'brief') return <BriefAnswer query={currentQuery} persona={persona} />;
+        if (persona === 'advertiser') return <AdvertiserAnswer intent={intent} query={currentQuery} onFollowUp={handleFollowUp} />;
+        if (persona === 'broker') return <BrokerAnswer intent={intent} query={currentQuery} onFollowUp={handleFollowUp} />;
+        return <SupplierAnswer intent={intent} query={currentQuery} onFollowUp={handleFollowUp} />;
+      };
+
+      return (
+        <div className="ai-search-overlay">
+          <div className="ai-header">
+            <span className="ai-badge">{'\u2728'} Kazaar AI</span>
+            <span className={`intent-badge ${intent}`}>{intentLabel.icon} {intentLabel.label}</span>
+            <span style={{ fontSize: 13, color: 'var(--text-tertiary)', flex: 1 }}>
+              {currentQuery}
+            </span>
+            <div className="confidence">
+              <div className="confidence-bar">
+                <div className="confidence-fill" style={{ width: `${confidence.value}%`, background: confidence.color }} />
+              </div>
+              {confidence.value}% confiance
+            </div>
+            <button className="close-btn" onClick={onClose}>x</button>
+          </div>
+          <div className="ai-body">
+            {conversationHistory.length > 0 && (
+              <div style={{ marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid var(--border-color)' }}>
+                {conversationHistory.map((h, i) => (
+                  <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6, fontSize: 12, color: 'var(--text-muted)' }}>
+                    <span className={`intent-badge ${h.intent}`} style={{ fontSize: 10, padding: '2px 6px' }}>{INTENT_LABELS[h.intent].icon}</span>
+                    <span>{h.query}</span>
+                    <span style={{ color: 'var(--green)' }}>{'\u2713'}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="ai-thinking">
+              {steps.map((step, i) => (
+                <div
+                  key={i}
+                  className={`thinking-step ${i < thinkingPhase ? 'done' : ''} ${i === thinkingPhase - 1 && !showAnswer ? 'active' : ''}`}
+                  style={{ display: i < thinkingPhase ? 'flex' : 'none', animationDelay: `${i * 0.1}s` }}
+                >
+                  <span>{step.icon}</span>
+                  {step.text}
+                  {i === thinkingPhase - 1 && !showAnswer && (
+                    <div className="thinking-dots">
+                      <span /><span /><span />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            {showAnswer && renderAnswer()}
+          </div>
+          <div className="ai-input-area">
+            <div className="ai-input-bar">
+              <span style={{ color: 'var(--text-muted)', fontSize: 16 }}>{'\u2728'}</span>
+              <input
+                value={followUpQuery}
+                onChange={e => setFollowUpQuery(e.target.value)}
+                onKeyDown={handleFollowUpKey}
+                placeholder="Poser une question complementaire..."
+              />
+              <button className="ai-send-btn" onClick={() => handleFollowUp(followUpQuery)}>{'\u2192'}</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Advertiser AI answer — query-aware
+    function AdvertiserAnswer({ intent, query, onFollowUp }) {
+      if (intent === 'alert') {
+        return (
+          <div className="slide-up">
+            <div className="ai-answer-card">
+              <h3>{'\u26A0\uFE0F'} Commandes en attente de votre action</h3>
+              <div className="ai-answer-text">
+                Vous avez <span className="highlight">2 commandes necessitant votre attention</span>.
+                Le <strong>BAT du Kakemono Leclerc</strong> est en attente de validation depuis 5 jours,
+                et la <strong>Brochure Carrefour</strong> attend la confirmation des specs finales.
+              </div>
+              <div className="ai-kpi-grid">
+                <div className="ai-kpi red">
+                  <div className="value">2</div>
+                  <div className="label">Actions requises</div>
+                </div>
+                <div className="ai-kpi yellow">
+                  <div className="value">5j</div>
+                  <div className="label">Plus ancien en attente</div>
+                </div>
+                <div className="ai-kpi green">
+                  <div className="value">3</div>
+                  <div className="label">En bonne voie</div>
+                </div>
+              </div>
+              <table className="ai-table">
+                <thead><tr><th>Commande</th><th>Produit</th><th>Action requise</th><th>Depuis</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td style={{ fontWeight: 500, color: 'var(--text-primary)' }}>KZ-2025-0139</td>
+                    <td>Kakemono Leclerc</td>
+                    <td><span className="status-badge en-attente">Valider le BAT</span></td>
+                    <td>5 jours</td>
+                  </tr>
+                  <tr>
+                    <td style={{ fontWeight: 500, color: 'var(--text-primary)' }}>KZ-2025-0128</td>
+                    <td>Brochure Carrefour</td>
+                    <td><span className="status-badge en-attente">Confirmer specs</span></td>
+                    <td>2 jours</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="ai-sources">
+                <h4>Sources</h4>
+                <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0139</div>
+                <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0128</div>
+              </div>
+            </div>
+            <div className="ai-action-card">
+              <div className="ai-action-icon">{'\u26A0\uFE0F'}</div>
+              <div className="ai-action-text">
+                Le BAT du Kakemono Leclerc attend votre validation depuis <strong>5 jours</strong>. Le fournisseur ne peut pas lancer la production sans votre accord.
+              </div>
+              <div className="ai-action-btns">
+                <button className="ai-action-confirm">Voir le BAT</button>
+                <button className="ai-action-dismiss">Plus tard</button>
+              </div>
+            </div>
+            <div className="follow-ups">
+              <button className="follow-up-btn" onClick={() => onFollowUp('Quel est le statut de ma derniere commande ?')}>Statut general de mes commandes</button>
+              <button className="follow-up-btn" onClick={() => onFollowUp('Combien ai-je depense ce trimestre ?')}>Depenses ce trimestre</button>
+            </div>
+          </div>
+        );
+      }
+
+      // Default: analytics
+      return (
+        <div className="slide-up">
+          <div className="ai-answer-card">
+            <h3>{'\uD83D\uDCCA'} Resume de vos commandes — Q1 2025</h3>
+            <div className="ai-answer-text">
+              Vous avez actuellement <strong>5 commandes actives</strong> ce trimestre.
+              <span className="highlight">1 commande attend votre validation BAT</span> (Kakemono Leclerc)
+              et <span className="highlight">1 commande est en production</span> (Leaflets Altavia).
+              Le reste est en bonne voie.
+            </div>
+            <div className="ai-kpi-grid">
+              <div className="ai-kpi green">
+                <div className="value">3</div>
+                <div className="label">En bonne voie</div>
+              </div>
+              <div className="ai-kpi yellow">
+                <div className="value">1</div>
+                <div className="label">En attente</div>
+              </div>
+              <div className="ai-kpi purple">
+                <div className="value">1</div>
+                <div className="label">En production</div>
+              </div>
+            </div>
+            <div className="ai-chart">
+              <div className="chart-title">Depenses par mois — Q1 2025</div>
+              <div className="chart-bars">
+                {[
+                  { label: 'Oct', h1: 65 },
+                  { label: 'Nov', h1: 85 },
+                  { label: 'Dec', h1: 95 },
+                  { label: 'Jan', h1: 75 },
+                ].map((d, i) => (
+                  <div key={i} className="chart-bar-group">
+                    <div className="chart-bar" style={{ height: d.h1, background: 'var(--purple)' }} />
+                    <div className="chart-label">{d.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="chart-legend">
+                <div className="chart-legend-item">
+                  <div className="chart-legend-dot" style={{ background: 'var(--purple)' }} />
+                  Depenses (EUR)
+                </div>
+              </div>
+            </div>
+            <div className="ai-sources">
+              <h4>Sources</h4>
+              <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0142</div>
+              <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0139</div>
+              <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0128</div>
+              <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0115</div>
+              <div className="source-chip">{'\uD83D\uDCE6'} KZ-2025-0098</div>
+            </div>
+          </div>
+
+          <div className="ai-action-card">
+            <div className="ai-action-icon">{'\u26A0\uFE0F'}</div>
+            <div className="ai-action-text">
+              Le BAT du Kakemono Leclerc est en attente depuis <strong>5 jours</strong>. Voulez-vous envoyer un rappel au client ?
+            </div>
+            <div className="ai-action-btns">
+              <button className="ai-action-confirm">Envoyer le rappel</button>
+              <button className="ai-action-dismiss">Ignorer</button>
+            </div>
+          </div>
+
+          <div className="follow-ups">
+            <button className="follow-up-btn" onClick={() => onFollowUp('Voir le detail par fournisseur')}>Voir le detail par fournisseur</button>
+            <button className="follow-up-btn" onClick={() => onFollowUp('Comparer avec le trimestre dernier')}>Comparer avec le trimestre dernier</button>
+            <button className="follow-up-btn" onClick={() => onFollowUp('Je veux 5000 flyers A5 mat 350g pour une campagne Noel')}>Creer un brief produit</button>
+          </div>
+        </div>
+      );
+    }
+
+    // Broker AI answer — query-aware
+    function BrokerAnswer({ intent, query, onFollowUp }) {
+      if (intent === 'analytics') {
+        const q = (query || '').toLowerCase();
+        const isPortfolio = q.includes('portefeuille') || q.includes('resume') || q.includes('altavia');
+        const isCompare = q.includes('compare') || q.includes('performance') || q.includes('fournisseur');
+
+        if (isCompare) {
+          return (
+            <div className="slide-up">
+              <div className="ai-answer-card">
+                <h3>{'\uD83D\uDCCA'} Comparaison performance — Top 3 fournisseurs (6 mois)</h3>
+                <div className="ai-answer-text">
+                  Voici la comparaison de vos 3 principaux fournisseurs sur les 6 derniers mois.
+                  <span className="highlight">ImprimExpress</span> affiche la meilleure performance globale, tandis que
+                  <span className="highlight">PrintPro</span> montre un taux de livraison en baisse.
+                </div>
+                <table className="ai-table">
+                  <thead><tr><th>Fournisseur</th><th>Livraison a temps</th><th>Taux refus BAT</th><th>Delai moyen</th><th>Volume</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ fontWeight: 500, color: 'var(--text-primary)' }}>ImprimExpress</td>
+                      <td><span className="status-badge livre">95%</span></td>
+                      <td>8%</td><td>4.2 jours</td><td>45 000 u.</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 500, color: 'var(--text-primary)' }}>GraphiPrint</td>
+                      <td><span className="status-badge en-cours">85%</span></td>
+                      <td>12%</td><td>5.1 jours</td><td>32 000 u.</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 500, color: 'var(--text-primary)' }}>PrintPro</td>
+                      <td><span className="status-badge en-retard">70%</span></td>
+                      <td>18%</td><td>6.8 jours</td><td>28 000 u.</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="ai-chart">
+                  <div className="chart-title">Evolution du taux de livraison a temps (%)</div>
+                  <div className="chart-bars">
+                    {[
+                      { label: 'ImprimExpress', h1: 95 },
+                      { label: 'GraphiPrint', h1: 85 },
+                      { label: 'PrintPro', h1: 70 },
+                    ].map((d, i) => (
+                      <div key={i} className="chart-bar-group">
+                        <div className="chart-bar" style={{ height: d.h1, background: d.h1 >= 90 ? 'var(--green)' : d.h1 >= 80 ? 'var(--yellow)' : 'var(--red)' }} />
+                        <div className="chart-label">{d.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="ai-sources">
+                  <h4>Sources</h4>
+                  <div className="source-chip">{'\uD83D\uDCCA'} Donnees livraison 6 mois</div>
+                  <div className="source-chip">{'\uD83D\uDCE6'} 105 000 unites traitees</div>
+                </div>
+              </div>
+              <div className="ai-action-card">
+                <div className="ai-action-icon">{'\uD83D\uDCE7'}</div>
+                <div className="ai-action-text">
+                  PrintPro a un taux de livraison de seulement <strong>70%</strong>. Souhaitez-vous planifier une <strong>revue de performance</strong> avec eux ?
+                </div>
+                <div className="ai-action-btns">
+                  <button className="ai-action-confirm">Planifier la revue</button>
+                  <button className="ai-action-dismiss">Non merci</button>
+                </div>
+              </div>
+              <div className="follow-ups">
+                <button className="follow-up-btn" onClick={() => onFollowUp('Quels clients ont des commandes a risque cette semaine ?')}>Commandes a risque</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Detail par client pour PrintPro')}>Detail PrintPro par client</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Resume executif du portefeuille Altavia')}>Portfolio Altavia</button>
+              </div>
+            </div>
+          );
+        }
+
+        if (isPortfolio) {
+          return (
+            <div className="slide-up">
+              <div className="ai-answer-card">
+                <h3>{'\uD83D\uDCCB'} Resume executif — Portefeuille Altavia</h3>
+                <div className="ai-answer-text">
+                  Le portefeuille <strong>Altavia</strong> comprend <span className="highlight">3 commandes actives</span> ce trimestre,
+                  pour un montant total de <strong>12 450 EUR</strong>. L'activite est globalement saine
+                  avec <span className="highlight">1 commande en production</span> et 1 en cours de preparation.
+                </div>
+                <div className="ai-kpi-grid">
+                  <div className="ai-kpi purple">
+                    <div className="value">3</div>
+                    <div className="label">Commandes actives</div>
+                  </div>
+                  <div className="ai-kpi green">
+                    <div className="value">12.4k EUR</div>
+                    <div className="label">CA trimestre</div>
+                  </div>
+                  <div className="ai-kpi blue">
+                    <div className="value">98%</div>
+                    <div className="label">Satisfaction</div>
+                  </div>
+                </div>
+                <table className="ai-table">
+                  <thead><tr><th>Commande</th><th>Produit</th><th>Statut</th><th>Montant</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td style={{ fontWeight: 500 }}>KZ-2025-0142</td>
+                      <td>Flyers Noel A5</td>
+                      <td><span className="status-badge en-cours">En cours</span></td>
+                      <td>4 200 EUR</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 500 }}>KZ-2025-0098</td>
+                      <td>Leaflets Janvier A5</td>
+                      <td><span className="status-badge production">En production</span></td>
+                      <td>5 750 EUR</td>
+                    </tr>
+                    <tr>
+                      <td style={{ fontWeight: 500 }}>KZ-2025-0115</td>
+                      <td>Posters Soldes Hiver</td>
+                      <td><span className="status-badge livre">Livre</span></td>
+                      <td>2 500 EUR</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div className="ai-sources">
+                  <h4>Sources</h4>
+                  <div className="source-chip">{'\uD83D\uDCE6'} 3 commandes Altavia</div>
+                  <div className="source-chip">{'\uD83D\uDCB0'} Donnees facturation</div>
+                </div>
+              </div>
+              <div className="follow-ups">
+                <button className="follow-up-btn" onClick={() => onFollowUp('Compare la perf livraison de mes 3 top fournisseurs')}>Perf fournisseurs</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Quels clients ont des commandes a risque cette semaine ?')}>Commandes a risque</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Historique Altavia sur 12 mois')}>Historique 12 mois</button>
+              </div>
+            </div>
+          );
+        }
+      }
+
+      // Default: alert intent (broker's main concern)
+      return (
+        <div className="slide-up">
+          <div className="ai-answer-card">
+            <h3>{'\u26A0\uFE0F'} Commandes a risque cette semaine</h3>
+            <div className="ai-answer-text">
+              J'ai identifie <span className="highlight">3 commandes a risque</span> dans votre portefeuille cette semaine, affectant <strong>2 clients</strong>.
+              Le probleme principal est un retard fournisseur chez PrintPro qui impacte 2 commandes Carrefour.
+            </div>
+            <div className="ai-kpi-grid">
+              <div className="ai-kpi red">
+                <div className="value">3</div>
+                <div className="label">Commandes a risque</div>
+              </div>
+              <div className="ai-kpi yellow">
+                <div className="value">2</div>
+                <div className="label">Clients impactes</div>
+              </div>
+              <div className="ai-kpi purple">
+                <div className="value">12</div>
+                <div className="label">Total actives</div>
+              </div>
+            </div>
+            <table className="ai-table">
+              <thead><tr><th>Commande</th><th>Client</th><th>Risque</th><th>Delai</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td style={{ color: 'var(--text-primary)', fontWeight: 500 }}>KZ-2025-0128</td>
+                  <td>Carrefour</td>
+                  <td><span className="status-badge en-retard">Retard fournisseur</span></td>
+                  <td>+3 jours</td>
+                </tr>
+                <tr>
+                  <td style={{ color: 'var(--text-primary)', fontWeight: 500 }}>KZ-2025-0139</td>
+                  <td>Leclerc</td>
+                  <td><span className="status-badge en-attente">BAT en attente</span></td>
+                  <td>5 jours d'attente</td>
+                </tr>
+                <tr>
+                  <td style={{ color: 'var(--text-primary)', fontWeight: 500 }}>KZ-2025-0145</td>
+                  <td>Carrefour</td>
+                  <td><span className="status-badge en-retard">Retard production</span></td>
+                  <td>+2 jours</td>
+                </tr>
+              </tbody>
+            </table>
+            <div className="ai-chart">
+              <div className="chart-title">Performance livraison — Top 3 fournisseurs (6 mois)</div>
+              <div className="chart-bars">
+                {[
+                  { label: 'PrintPro', h1: 70 },
+                  { label: 'ImprimExpress', h1: 95 },
+                  { label: 'GraphiPrint', h1: 85 },
+                ].map((d, i) => (
+                  <div key={i} className="chart-bar-group">
+                    <div className="chart-bar" style={{
+                      height: d.h1,
+                      background: d.h1 >= 90 ? 'var(--green)' : d.h1 >= 80 ? 'var(--yellow)' : 'var(--red)'
+                    }} />
+                    <div className="chart-label">{d.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="chart-legend">
+                <div className="chart-legend-item">
+                  <div className="chart-legend-dot" style={{ background: 'var(--green)' }} />
+                  Taux de livraison dans les temps (%)
+                </div>
+              </div>
+            </div>
+            <div className="ai-sources">
+              <h4>Sources</h4>
+              <div className="source-chip">{'\uD83D\uDCE6'} 12 commandes actives</div>
+              <div className="source-chip">{'\uD83D\uDCCA'} Donnees livraison 6 mois</div>
+              <div className="source-chip">{'\uD83D\uDCAC'} 3 alertes fournisseurs</div>
+            </div>
+          </div>
+
+          <div className="ai-action-card">
+            <div className="ai-action-icon">{'\uD83D\uDCE7'}</div>
+            <div className="ai-action-text">
+              Voulez-vous que j'envoie une <strong>alerte au fournisseur PrintPro</strong> concernant les retards sur les 2 commandes Carrefour ?
+            </div>
+            <div className="ai-action-btns">
+              <button className="ai-action-confirm">Envoyer l'alerte</button>
+              <button className="ai-action-dismiss">Plus tard</button>
+            </div>
+          </div>
+
+          <div className="ai-action-card" style={{ animationDelay: '0.1s' }}>
+            <div className="ai-action-icon">{'\uD83D\uDCCB'}</div>
+            <div className="ai-action-text">
+              Je peux generer un <strong>rapport recapitulatif</strong> des risques a envoyer a votre directeur. Le generer ?
+            </div>
+            <div className="ai-action-btns">
+              <button className="ai-action-confirm">Generer le rapport</button>
+              <button className="ai-action-dismiss">Non merci</button>
+            </div>
+          </div>
+
+          <div className="follow-ups">
+            <button className="follow-up-btn" onClick={() => onFollowUp('Resume executif du portefeuille Altavia')}>Detail par client</button>
+            <button className="follow-up-btn" onClick={() => onFollowUp('Compare la perf livraison de mes 3 top fournisseurs')}>Historique fournisseur PrintPro</button>
+            <button className="follow-up-btn" onClick={() => onFollowUp('Impact si on decale cette livraison de 5 jours')}>Impact si decalage de 5 jours</button>
+          </div>
+        </div>
+      );
+    }
+
+    // Supplier AI answer — query-aware
+    function SupplierAnswer({ intent, query, onFollowUp }) {
+      if (intent === 'analytics') {
+        const q = (query || '').toLowerCase();
+        const isBatRate = q.includes('taux') || q.includes('refus') || q.includes('bat');
+        const isVolume = q.includes('volume') || q.includes('prevu');
+
+        if (isBatRate) {
+          return (
+            <div className="slide-up">
+              <div className="ai-answer-card">
+                <h3>{'\uD83D\uDCCA'} Taux de refus BAT — Comparaison trimestrielle</h3>
+                <div className="ai-answer-text">
+                  Votre taux de refus BAT est en <span className="highlight">nette amelioration</span>.
+                  Il est passe de <strong>35%</strong> au Q3 2024 a <strong>15%</strong> au Q1 2025,
+                  soit une <span className="highlight">reduction de 57%</span> en 6 mois. Principalement grace
+                  a l'amelioration du controle qualite sur les brochures.
+                </div>
+                <div className="ai-kpi-grid">
+                  <div className="ai-kpi green">
+                    <div className="value">15%</div>
+                    <div className="label">Taux actuel Q1</div>
+                  </div>
+                  <div className="ai-kpi yellow">
+                    <div className="value">22%</div>
+                    <div className="label">Q4 2024</div>
+                  </div>
+                  <div className="ai-kpi red">
+                    <div className="value">35%</div>
+                    <div className="label">Q3 2024</div>
+                  </div>
+                </div>
+                <div className="ai-chart">
+                  <div className="chart-title">Evolution du taux de refus BAT (%)</div>
+                  <div className="chart-bars">
+                    {[
+                      { label: 'Q3 2024', h1: 35 },
+                      { label: 'Q4 2024', h1: 22 },
+                      { label: 'Q1 2025', h1: 15 },
+                    ].map((d, i) => (
+                      <div key={i} className="chart-bar-group">
+                        <div className="chart-bar" style={{ height: d.h1 * 2.5, background: d.h1 <= 20 ? 'var(--green)' : d.h1 <= 30 ? 'var(--yellow)' : 'var(--red)' }} />
+                        <div className="chart-label">{d.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <table className="ai-table">
+                  <thead><tr><th>Produit</th><th>Taux refus</th><th>Cause principale</th></tr></thead>
+                  <tbody>
+                    <tr><td>Brochures</td><td><span className="status-badge livre">8%</span></td><td>Couleur</td></tr>
+                    <tr><td>Flyers</td><td><span className="status-badge en-cours">12%</span></td><td>Decoupe</td></tr>
+                    <tr><td>Posters</td><td><span className="status-badge en-attente">22%</span></td><td>Resolution image</td></tr>
+                  </tbody>
+                </table>
+                <div className="ai-sources">
+                  <h4>Sources</h4>
+                  <div className="source-chip">{'\uD83D\uDCCA'} Historique qualite 9 mois</div>
+                  <div className="source-chip">{'\uD83D\uDCCB'} 47 BATs traites</div>
+                </div>
+              </div>
+              <div className="follow-ups">
+                <button className="follow-up-btn" onClick={() => onFollowUp('Mon taux de refus par client')}>Detail par client</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Quelles commandes arrivent la semaine prochaine ?')}>Planning semaine prochaine</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Quel est mon volume prevu pour fevrier ?')}>Volume prevu fevrier</button>
+              </div>
+            </div>
+          );
+        }
+
+        if (isVolume) {
+          return (
+            <div className="slide-up">
+              <div className="ai-answer-card">
+                <h3>{'\uD83D\uDCCA'} Prevision volume — Fevrier 2025</h3>
+                <div className="ai-answer-text">
+                  Selon le pipeline actuel, votre volume prevu pour fevrier est de <span className="highlight">42 000 unites</span>,
+                  soit une <strong>hausse de 15%</strong> par rapport a janvier. <span className="highlight">3 commandes confirmees</span>
+                  et <strong>2 en attente de validation</strong>.
+                </div>
+                <div className="ai-kpi-grid">
+                  <div className="ai-kpi purple">
+                    <div className="value">42k</div>
+                    <div className="label">Unites prevues</div>
+                  </div>
+                  <div className="ai-kpi green">
+                    <div className="value">+15%</div>
+                    <div className="label">vs Janvier</div>
+                  </div>
+                  <div className="ai-kpi blue">
+                    <div className="value">5</div>
+                    <div className="label">Commandes pipeline</div>
+                  </div>
+                </div>
+                <div className="ai-chart">
+                  <div className="chart-title">Volume mensuel (milliers d'unites)</div>
+                  <div className="chart-bars">
+                    {[
+                      { label: 'Nov', h1: 32 },
+                      { label: 'Dec', h1: 38 },
+                      { label: 'Jan', h1: 36 },
+                      { label: 'Fev (prev)', h1: 42 },
+                    ].map((d, i) => (
+                      <div key={i} className="chart-bar-group">
+                        <div className="chart-bar" style={{ height: d.h1 * 2.2, background: i === 3 ? 'var(--purple-light)' : 'var(--purple)', opacity: i === 3 ? 0.7 : 1 }} />
+                        <div className="chart-label">{d.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="ai-sources">
+                  <h4>Sources</h4>
+                  <div className="source-chip">{'\uD83D\uDCE6'} 5 commandes pipeline</div>
+                  <div className="source-chip">{'\uD83D\uDCCA'} Historique 4 mois</div>
+                </div>
+              </div>
+              <div className="follow-ups">
+                <button className="follow-up-btn" onClick={() => onFollowUp('Quelles commandes arrivent la semaine prochaine ?')}>Planning semaine prochaine</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Y a-t-il des specs inhabituelles sur les commandes en attente ?')}>Specs inhabituelles ?</button>
+                <button className="follow-up-btn" onClick={() => onFollowUp('Mon taux de refus BAT ce trimestre vs le precedent')}>Taux de refus BAT</button>
+              </div>
+            </div>
+          );
+        }
+      }
+
+      // Default: planning intent (supplier's main view)
+      return (
+        <div className="slide-up">
+          <div className="ai-answer-card">
+            <h3>{'\uD83D\uDCC5'} Planning semaine prochaine</h3>
+            <div className="ai-answer-text">
+              Vous avez <span className="highlight">4 commandes planifiees</span> pour la semaine prochaine, representant un volume total de <strong>28 500 unites</strong>.
+              Aucune spec inhabituelle detectee. Une commande necessite un papier <span className="highlight">couche 350g mat</span> que vous utilisez rarement.
+            </div>
+            <div className="ai-kpi-grid">
+              <div className="ai-kpi purple">
+                <div className="value">4</div>
+                <div className="label">Commandes a venir</div>
+              </div>
+              <div className="ai-kpi green">
+                <div className="value">28.5k</div>
+                <div className="label">Unites totales</div>
+              </div>
+              <div className="ai-kpi yellow">
+                <div className="value">1</div>
+                <div className="label">Spec inhabituelle</div>
+              </div>
+            </div>
+            <div style={{ marginTop: 16 }}>
+              <div className="chart-title" style={{ marginBottom: 16 }}>Timeline des commandes</div>
+              <div className="timeline">
+                <div className="timeline-item">
+                  <div className="timeline-date">Lundi 20 Jan</div>
+                  <div className="timeline-title"><strong>KZ-2025-0150</strong> — 10 000 Flyers A5, Altavia</div>
+                </div>
+                <div className="timeline-item">
+                  <div className="timeline-date">Mardi 21 Jan</div>
+                  <div className="timeline-title"><strong>KZ-2025-0151</strong> — 500 Posters 60x80, Leclerc</div>
+                </div>
+                <div className="timeline-item">
+                  <div className="timeline-date">Mercredi 22 Jan</div>
+                  <div className="timeline-title"><strong>KZ-2025-0152</strong> — 3 000 Brochures A4, Carrefour <span className="status-badge en-attente" style={{ marginLeft: 8 }}>Spec inhabituelle</span></div>
+                </div>
+                <div className="timeline-item">
+                  <div className="timeline-date">Vendredi 24 Jan</div>
+                  <div className="timeline-title"><strong>KZ-2025-0153</strong> — 15 000 Leaflets A5, Auchan</div>
+                </div>
+              </div>
+            </div>
+            <div className="ai-chart" style={{ marginTop: 20 }}>
+              <div className="chart-title">Taux de refus BAT — Comparaison trimestrielle</div>
+              <div className="chart-bars">
+                {[
+                  { label: 'Q3 2024', h1: 35 },
+                  { label: 'Q4 2024', h1: 22 },
+                  { label: 'Q1 2025', h1: 15 },
+                ].map((d, i) => (
+                  <div key={i} className="chart-bar-group">
+                    <div className="chart-bar" style={{
+                      height: d.h1 * 2.5,
+                      background: d.h1 <= 20 ? 'var(--green)' : d.h1 <= 30 ? 'var(--yellow)' : 'var(--red)'
+                    }} />
+                    <div className="chart-label">{d.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="chart-legend">
+                <div className="chart-legend-item">Taux de refus BAT (%)</div>
+              </div>
+            </div>
+            <div className="ai-sources">
+              <h4>Sources</h4>
+              <div className="source-chip">{'\uD83D\uDCE6'} 4 commandes pipeline</div>
+              <div className="source-chip">{'\uD83D\uDCCB'} Specs techniques</div>
+              <div className="source-chip">{'\uD83D\uDCCA'} Historique qualite</div>
+            </div>
+          </div>
+
+          <div className="ai-action-card">
+            <div className="ai-action-icon">{'\uD83D\uDCE6'}</div>
+            <div className="ai-action-text">
+              La commande KZ-2025-0152 utilise du <strong>couche 350g mat</strong>. Voulez-vous verifier votre stock de ce papier ?
+            </div>
+            <div className="ai-action-btns">
+              <button className="ai-action-confirm">Verifier le stock</button>
+              <button className="ai-action-dismiss">Ignorer</button>
+            </div>
+          </div>
+
+          <div className="follow-ups">
+            <button className="follow-up-btn" onClick={() => onFollowUp('Quel est mon volume prevu pour fevrier ?')}>Volume prevu pour fevrier</button>
+            <button className="follow-up-btn" onClick={() => onFollowUp('Detail specs KZ-2025-0152')}>Detail specs KZ-2025-0152</button>
+            <button className="follow-up-btn" onClick={() => onFollowUp('Mon taux de refus BAT ce trimestre vs le precedent')}>Mon taux de refus par client</button>
+          </div>
+        </div>
+      );
+    }
+
+    // Brief Answer — AI product brief generation (all personas)
+    function BriefAnswer({ query, persona }) {
+      const [briefEditing, setBriefEditing] = useState(false);
+
+      // Parse product info from natural language query
+      // --- Product Referential (print & PLV knowledge base) ---
+      const PRODUCT_REFERENTIAL = {
+        'Flyer': {
+          aliases: ['flyer', 'flyers', 'tract', 'tracts', 'prospectus'],
+          defaultFormat: 'A5 (148 x 210 mm)',
+          formats: ['A6 (105 x 148 mm)', 'A5 (148 x 210 mm)', 'A4 (210 x 297 mm)', 'DL (100 x 210 mm)', '10x15 cm', '15x21 cm'],
+          defaultPaper: 'Couche brillant 135g',
+          papers: ['Couche brillant 135g', 'Couche mat 135g', 'Couche brillant 170g', 'Couche mat 170g', 'Couche mat 250g', 'Couche mat 350g', 'Offset 80g', 'Recycle 120g'],
+          defaultColors: 'Quadri recto seul',
+          defaultFinishing: 'Massicotage',
+          finishings: ['Massicotage', 'Pelliculage mat', 'Pelliculage brillant', 'Vernis UV selectif', 'Rainage'],
+          pricePerUnit: { low: 0.03, avg: 0.06, high: 0.10 },
+          minQty: 500, defaultQty: 5000,
+          deliveryDays: { standard: 5, express: 3 },
+        },
+        'Leaflet': {
+          aliases: ['leaflet', 'leaflets', 'feuillet', 'feuillets'],
+          defaultFormat: 'A5 (148 x 210 mm)',
+          formats: ['A5 (148 x 210 mm)', 'A4 (210 x 297 mm)', 'DL (100 x 210 mm)'],
+          defaultPaper: 'Couche brillant 135g',
+          papers: ['Couche brillant 135g', 'Couche mat 135g', 'Couche brillant 170g', 'Couche mat 250g'],
+          defaultColors: 'Quadri recto/verso',
+          defaultFinishing: 'Massicotage',
+          finishings: ['Massicotage', 'Pelliculage mat', 'Rainage', 'Pli simple', 'Pli roulé'],
+          pricePerUnit: { low: 0.04, avg: 0.07, high: 0.12 },
+          minQty: 500, defaultQty: 5000,
+          deliveryDays: { standard: 5, express: 3 },
+        },
+        'Poster': {
+          aliases: ['poster', 'posters', 'affiche', 'affiches'],
+          defaultFormat: '60 x 80 cm',
+          formats: ['40 x 60 cm', '60 x 80 cm', '80 x 120 cm', 'A2 (420 x 594 mm)', 'A1 (594 x 841 mm)', 'A0 (841 x 1189 mm)'],
+          defaultPaper: 'Couche brillant 170g',
+          papers: ['Couche brillant 135g', 'Couche brillant 170g', 'Couche mat 170g', 'Affiche Blue Back 135g', 'Papier photo 200g'],
+          defaultColors: 'Quadri recto seul',
+          defaultFinishing: 'Massicotage',
+          finishings: ['Massicotage', 'Pelliculage mat', 'Pelliculage brillant', 'Contrecollage sur carton'],
+          pricePerUnit: { low: 0.40, avg: 0.80, high: 1.50 },
+          minQty: 50, defaultQty: 500,
+          deliveryDays: { standard: 7, express: 4 },
+        },
+        'Brochure': {
+          aliases: ['brochure', 'brochures', 'catalogue', 'catalogues', 'livret', 'livrets', 'booklet'],
+          defaultFormat: 'A4 (210 x 297 mm)',
+          formats: ['A5 (148 x 210 mm)', 'A4 (210 x 297 mm)', 'Carre 210 x 210 mm', '170 x 240 mm'],
+          defaultPaper: 'Couche mat 170g (couv) + 135g (int)',
+          papers: ['Couche mat 170g (couv) + 135g (int)', 'Couche brillant 250g (couv) + 135g (int)', 'Offset 120g (couv) + 80g (int)', 'Recycle 170g (couv) + 120g (int)'],
+          defaultColors: 'Quadri recto/verso',
+          defaultFinishing: 'Pique metal (agrafage)',
+          finishings: ['Pique metal (agrafage)', 'Dos carre colle', 'Reliure spirale', 'Pelliculage mat couv', 'Pelliculage brillant couv', 'Vernis UV selectif couv'],
+          pages: '8 pages (dont couverture)',
+          pricePerUnit: { low: 0.30, avg: 0.65, high: 1.20 },
+          minQty: 100, defaultQty: 1000,
+          deliveryDays: { standard: 10, express: 5 },
+        },
+        'Kakemono': {
+          aliases: ['kakemono', 'kakemonos', 'roll-up', 'roll up', 'rollup', 'banner', 'totem'],
+          defaultFormat: '200 x 80 cm',
+          formats: ['200 x 60 cm', '200 x 80 cm', '200 x 85 cm', '200 x 100 cm', '150 x 60 cm'],
+          defaultPaper: 'Bache PVC 450g/m2',
+          papers: ['Bache PVC 450g/m2', 'Polyester 220g', 'Textile polyester 230g', 'Bache mesh ajouree'],
+          defaultColors: 'Quadri recto seul',
+          defaultFinishing: 'Avec enrouleur aluminium',
+          finishings: ['Avec enrouleur aluminium', 'Avec enrouleur premium', 'Oeillets', 'Fourreau haut/bas', 'Sans structure (bache seule)'],
+          pricePerUnit: { low: 35, avg: 55, high: 85 },
+          minQty: 1, defaultQty: 5,
+          deliveryDays: { standard: 7, express: 3 },
+        },
+        'PLV': {
+          aliases: ['plv', 'presentoir', 'display', 'totem', 'stop rayon', 'stop-rayon', 'wobbler'],
+          defaultFormat: 'Sur mesure',
+          formats: ['Sur mesure', 'Comptoir A4', 'Sol 170 cm', 'Stop rayon', 'Wobbler'],
+          defaultPaper: 'Carton compact 350g + PEFC',
+          papers: ['Carton compact 350g', 'Carton micro-cannelure', 'PMMA / Plexiglas', 'Forex PVC 3mm', 'Dibond aluminium 3mm'],
+          defaultColors: 'Quadri recto',
+          defaultFinishing: 'Decoupe a la forme + montage',
+          finishings: ['Decoupe a la forme', 'Pelliculage mat', 'Pelliculage brillant', 'Montage automatique', 'Assemblage manuel'],
+          pricePerUnit: { low: 3, avg: 8, high: 25 },
+          minQty: 10, defaultQty: 100,
+          deliveryDays: { standard: 12, express: 7 },
+        },
+      };
+
+      const parseProductBrief = (q) => {
+        const text = (q || '').toLowerCase();
+        let productKey = 'Flyer';
+        let ref = PRODUCT_REFERENTIAL['Flyer'];
+
+        // Detect product type from referential aliases
+        for (const [key, val] of Object.entries(PRODUCT_REFERENTIAL)) {
+          if (val.aliases.some(a => text.includes(a))) {
+            productKey = key;
+            ref = val;
+            break;
+          }
+        }
+
+        let format = ref.defaultFormat;
+        let paper = ref.defaultPaper;
+        let finishing = ref.defaultFinishing;
+        let colors = ref.defaultColors;
+        let quantity = String(ref.defaultQty);
+        let campaign = '';
+        let pages = ref.pages || null;
+        let delivery = ref.deliveryDays.standard + ' jours ouvres';
+        let detectedFields = ['product']; // Track which fields were AI-detected
+
+        // Detect format from query
+        const formatPatterns = [
+          { regex: /a6/i, value: 'A6 (105 x 148 mm)' },
+          { regex: /a5/i, value: 'A5 (148 x 210 mm)' },
+          { regex: /a4/i, value: 'A4 (210 x 297 mm)' },
+          { regex: /a3/i, value: 'A3 (297 x 420 mm)' },
+          { regex: /a2/i, value: 'A2 (420 x 594 mm)' },
+          { regex: /a1/i, value: 'A1 (594 x 841 mm)' },
+          { regex: /a0/i, value: 'A0 (841 x 1189 mm)' },
+          { regex: /dl/i, value: 'DL (100 x 210 mm)' },
+          { regex: /(\d{2,3})\s*[x×]\s*(\d{2,3})\s*(cm|mm)?/i, value: null }, // custom
+        ];
+        for (const fp of formatPatterns) {
+          const m = text.match(fp.regex);
+          if (m) {
+            format = fp.value || (m[1] + ' x ' + m[2] + ' ' + (m[3] || 'cm'));
+            detectedFields.push('format');
+            break;
+          }
+        }
+
+        // Detect quantity
+        const qtyPatterns = [
+          /(\d[\d\s]*)\s*(flyer|leaflet|poster|brochure|kakemono|plv|exemplaire|ex\.|unite|piece)/i,
+          /(\d[\d\s]*)\s*(affiches?|tracts?|livrets?|roll[\s-]?ups?)/i,
+        ];
+        for (const qp of qtyPatterns) {
+          const m = text.match(qp);
+          if (m) {
+            const raw = m[1].replace(/\s/g, '');
+            quantity = raw.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            detectedFields.push('quantity');
+            break;
+          }
+        }
+
+        // Detect paper/grammage
+        const gramMatch = text.match(/(\d{2,3})\s*g/i);
+        if (gramMatch) {
+          const gram = gramMatch[1];
+          const isMatText = /\bmat\b/i.test(text);
+          const isBrillant = /\bbrillant\b/i.test(text);
+          const isSatin = /\bsatin/i.test(text);
+          const isRecycle = /\brecycl/i.test(text);
+          const isOffset = /\boffset\b/i.test(text);
+
+          if (productKey === 'Kakemono' || productKey === 'PLV') {
+            // Keep default for non-paper products
+          } else {
+            let paperType = isRecycle ? 'Recycle' : isOffset ? 'Offset' : 'Couche';
+            let paperFinish = isMatText ? 'mat' : isSatin ? 'satine' : 'brillant';
+            paper = paperType + ' ' + paperFinish + ' ' + gram + 'g';
+          }
+          detectedFields.push('paper');
+        } else if (/\bmat\b/i.test(text) && !['Kakemono', 'PLV'].includes(productKey)) {
+          paper = paper.replace('brillant', 'mat');
+          detectedFields.push('paper');
+        }
+
+        // Detect finishing
+        const finishPatterns = [
+          { regex: /pelliculage\s+mat/i, value: 'Pelliculage mat' },
+          { regex: /pelliculage\s+brillant/i, value: 'Pelliculage brillant' },
+          { regex: /pellicul/i, value: 'Pelliculage mat' },
+          { regex: /vernis\s+uv/i, value: 'Vernis UV selectif' },
+          { regex: /vernis/i, value: 'Vernis UV selectif' },
+          { regex: /rainage|rain[ée]/i, value: 'Rainage' },
+          { regex: /dos\s+carr/i, value: 'Dos carre colle' },
+          { regex: /spiral/i, value: 'Reliure spirale' },
+          { regex: /agraf/i, value: 'Pique metal (agrafage)' },
+          { regex: /contrecoll/i, value: 'Contrecollage sur carton' },
+          { regex: /oeillets?/i, value: 'Oeillets' },
+        ];
+        for (const fp of finishPatterns) {
+          if (fp.regex.test(text)) {
+            finishing = fp.value;
+            detectedFields.push('finishing');
+            break;
+          }
+        }
+
+        // Detect colors
+        if (/recto\s*\/?\s*verso|r\/v|r°\/v°/i.test(text)) { colors = 'Quadri recto/verso'; detectedFields.push('colors'); }
+        else if (/recto\s+seul|recto\s+only/i.test(text)) { colors = 'Quadri recto seul'; detectedFields.push('colors'); }
+        else if (/noir|n&b|nb/i.test(text)) { colors = 'Noir recto seul'; detectedFields.push('colors'); }
+
+        // Detect pages (for brochures)
+        if (productKey === 'Brochure') {
+          const pagesMatch = text.match(/(\d+)\s*pages?/i);
+          if (pagesMatch) { pages = pagesMatch[1] + ' pages (dont couverture)'; detectedFields.push('pages'); }
+        }
+
+        // Detect campaign
+        const campaignPatterns = [
+          { regex: /noe[lë]/i, value: 'Campagne Noel 2025' },
+          { regex: /soldes?\s*(hiver|ete|d'hiver|d'ete)?/i, value: 'Soldes Hiver 2025' },
+          { regex: /rentree|rentrée/i, value: 'Campagne Rentree 2025' },
+          { regex: /saint[e-]*valentin/i, value: 'Saint-Valentin 2025' },
+          { regex: /paques|pâques/i, value: 'Campagne Paques 2025' },
+          { regex: /black\s*friday/i, value: 'Black Friday 2025' },
+          { regex: /promo(?:tion)?s?\b/i, value: 'Operation Promotionnelle' },
+          { regex: /campagne\s+(\w+)/i, value: null },
+          { regex: /(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)/i, value: null },
+        ];
+        for (const cp of campaignPatterns) {
+          const m = text.match(cp.regex);
+          if (m) {
+            if (cp.value) { campaign = cp.value; }
+            else if (cp.regex.toString().includes('campagne')) { campaign = 'Campagne ' + m[1].charAt(0).toUpperCase() + m[1].slice(1); }
+            else { campaign = 'Campagne ' + m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' 2025'; }
+            detectedFields.push('campaign');
+            break;
+          }
+        }
+        if (!campaign) campaign = 'Nouvelle campagne';
+
+        // Detect express delivery
+        if (/express|urgent|rapide/i.test(text)) {
+          delivery = ref.deliveryDays.express + ' jours ouvres (express)';
+          detectedFields.push('delivery');
+        }
+
+        return { product: productKey, format, quantity, paper, finishing, colors, campaign, pages, delivery, detectedFields, ref };
+      };
+
+      const brief = parseProductBrief(query);
+
+      // Find similar past orders
+      const similarOrders = MOCK_ORDERS.filter(o =>
+        o.type.toLowerCase().includes(brief.product.toLowerCase()) ||
+        brief.product.toLowerCase().includes(o.type.split(' ')[0].toLowerCase())
+      ).slice(0, 3);
+
+      // Estimate price from referential
+      const qty = parseInt(brief.quantity.replace(/\s/g, '')) || brief.ref.defaultQty;
+      const priceEstimate = {
+        low: Math.round(qty * brief.ref.pricePerUnit.low),
+        avg: Math.round(qty * brief.ref.pricePerUnit.avg),
+        high: Math.round(qty * brief.ref.pricePerUnit.high),
+      };
+
+      const df = brief.detectedFields;
+      const isDetected = (field) => df.includes(field);
+
+      return (
+        <div className="slide-up">
+          <div className="brief-card">
+            <h3>{'\uD83D\uDCCB'} Brief Produit — {brief.product} {brief.format}</h3>
+            <div className="ai-answer-text" style={{ marginBottom: 16 }}>
+              J'ai analyse votre demande et genere un brief technique a partir du <strong>referentiel {brief.product}</strong>.
+              {' '}{df.length > 1 ? (
+                <span>J'ai detecte <span className="highlight">{df.length} champs</span> dans votre requete (surlignés en violet).</span>
+              ) : (
+                <span>Les champs par defaut correspondent au standard <span className="highlight">{brief.product}</span>.</span>
+              )}
+              {' '}Vous pouvez les modifier avant de lancer la demande de devis.
+            </div>
+
+            <div className="brief-grid">
+              <div className={`brief-field ${isDetected('product') ? 'ai-filled' : ''}`}>
+                <label>{'\uD83D\uDCE6'} Produit</label>
+                <div className="value">{brief.product}</div>
+              </div>
+              <div className={`brief-field ${isDetected('format') ? 'ai-filled' : ''}`}>
+                <label>{'\uD83D\uDCCF'} Format</label>
+                <div className="value">{brief.format}</div>
+                {!isDetected('format') && brief.ref.formats.length > 1 && (
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+                    Formats dispo : {brief.ref.formats.slice(0, 3).join(', ')}...
+                  </div>
+                )}
+              </div>
+              <div className={`brief-field ${isDetected('quantity') ? 'ai-filled' : ''}`}>
+                <label>{'\uD83D\uDD22'} Quantite</label>
+                <div className="value">{brief.quantity}</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+                  Min. {brief.ref.minQty} ex.
+                </div>
+              </div>
+              <div className={`brief-field ${isDetected('paper') ? 'ai-filled' : ''}`}>
+                <label>{'\uD83D\uDCC4'} Papier / Support</label>
+                <div className="value">{brief.paper}</div>
+                {!isDetected('paper') && (
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+                    Options : {brief.ref.papers.slice(0, 2).join(', ')}...
+                  </div>
+                )}
+              </div>
+              <div className={`brief-field ${isDetected('colors') ? 'ai-filled' : ''}`}>
+                <label>{'\uD83C\uDFA8'} Impression</label>
+                <div className="value">{brief.colors}</div>
+              </div>
+              <div className={`brief-field ${isDetected('finishing') ? 'ai-filled' : ''}`}>
+                <label>{'\u2728'} Finition</label>
+                <div className="value">{brief.finishing}</div>
+                {!isDetected('finishing') && (
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
+                    Options : {brief.ref.finishings.slice(0, 2).join(', ')}...
+                  </div>
+                )}
+              </div>
+              {brief.pages && (
+                <div className={`brief-field ${isDetected('pages') ? 'ai-filled' : ''}`}>
+                  <label>{'\uD83D\uDCD6'} Pages</label>
+                  <div className="value">{brief.pages}</div>
+                </div>
+              )}
+              <div className={`brief-field ${isDetected('delivery') ? 'ai-filled' : ''}`}>
+                <label>{'\uD83D\uDE9A'} Delai</label>
+                <div className="value">{brief.delivery}</div>
+              </div>
+              <div className={`brief-field ${isDetected('campaign') ? 'ai-filled' : ''}`} style={{ gridColumn: '1 / -1' }}>
+                <label>{'\uD83C\uDFAF'} Campagne</label>
+                <div className="value">{brief.campaign}</div>
+              </div>
+            </div>
+
+            <div className="brief-actions">
+              <button className="brief-btn-primary">{'\uD83D\uDCE8'} Demander un devis</button>
+              <button className="brief-btn-secondary" onClick={() => setBriefEditing(!briefEditing)}>
+                {briefEditing ? '\u2705 Termine' : '\u270F\uFE0F Modifier le brief'}
+              </button>
+            </div>
+          </div>
+
+          <div className="price-estimate">
+            <div className="price-header">
+              <span>{'\uD83D\uDCB0'} Estimation tarifaire — {brief.product}</span>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Basee sur le referentiel produit et l'historique</span>
+            </div>
+            <div className="ai-kpi-grid" style={{ marginTop: 12 }}>
+              <div className="ai-kpi green">
+                <div className="value">{priceEstimate.low} EUR</div>
+                <div className="label">Estimation basse</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{brief.ref.pricePerUnit.low} EUR/u.</div>
+              </div>
+              <div className="ai-kpi purple">
+                <div className="value">{priceEstimate.avg} EUR</div>
+                <div className="label">Prix moyen</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{brief.ref.pricePerUnit.avg} EUR/u.</div>
+              </div>
+              <div className="ai-kpi yellow">
+                <div className="value">{priceEstimate.high} EUR</div>
+                <div className="label">Estimation haute</div>
+                <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{brief.ref.pricePerUnit.high} EUR/u.</div>
+              </div>
+            </div>
+          </div>
+
+          {similarOrders.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <div className="chart-title" style={{ marginBottom: 10 }}>Commandes similaires passees</div>
+              <div className="similar-orders">
+                {similarOrders.map((order, i) => (
+                  <div key={i} className="similar-order-chip">
+                    <div className="order-id">{order.id}</div>
+                    <div className="order-desc">{order.name}</div>
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{order.qty} — {order.client}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="ai-sources" style={{ marginTop: 16 }}>
+            <h4>Sources</h4>
+            <div className="source-chip">{'\uD83D\uDCCB'} Referentiel {brief.product}</div>
+            <div className="source-chip">{'\uD83D\uDCCA'} Historique prix (6 mois)</div>
+            <div className="source-chip">{'\uD83D\uDCE6'} {similarOrders.length} commandes similaires</div>
+          </div>
+
+          <div className="follow-ups" style={{ marginTop: 16 }}>
+            <button className="follow-up-btn">Comparer les fournisseurs pour {brief.product}</button>
+            <button className="follow-up-btn">Voir les delais par fournisseur</button>
+            <button className="follow-up-btn">Changer la finition ({brief.ref.finishings.filter(f => f !== brief.finishing)[0]})</button>
+          </div>
+        </div>
+      );
+    }
+
+    // Documentation page
+    function DocumentationPage() {
+      return (
+        <div className="doc-page">
+          <h2>Documentation — Global Search</h2>
+          <p className="doc-subtitle">Specification technique, queries, isolation des donnees et fonctionnement agentique.</p>
+
+          <div className="doc-section">
+            <h3>{'\uD83D\uDD0D'} Queries par persona</h3>
+            <h4>Advertiser</h4>
+            <table className="doc-table">
+              <thead><tr><th>Intent</th><th>Exemple</th><th>Resultat</th></tr></thead>
+              <tbody>
+                <tr><td>Trouver une commande</td><td><code>Campagne Noel 2025</code></td><td>Orders</td></tr>
+                <tr><td>Recherche par ID commande</td><td><code>KZ-2025-0142</code></td><td>Orders</td></tr>
+                <tr><td>Recherche par ID devis</td><td><code>DEV-2025-0087</code></td><td>Orders / Documents</td></tr>
+                <tr><td>Recherche par Purchase Order</td><td><code>PO-2025-0034</code></td><td>Orders</td></tr>
+                <tr><td>Recherche par Reference</td><td><code>REF-ALT-2025-001</code></td><td>Orders</td></tr>
+                <tr><td>Filtrer par statut</td><td><code>commandes en cours</code></td><td>Orders (filtre)</td></tr>
+                <tr><td>Trouver un produit</td><td><code>kakemono 200x80</code></td><td>Products</td></tr>
+                <tr><td>Document par titre</td><td><code>BAT Carrefour janvier</code></td><td>Documents (titre uniquement)</td></tr>
+                <tr><td>Message par sujet</td><td><code>Validation BAT Flyer</code></td><td>Messages (sujet uniquement)</td></tr>
+              </tbody>
+            </table>
+            <h4>Broker</h4>
+            <table className="doc-table">
+              <thead><tr><th>Intent</th><th>Exemple</th><th>Resultat</th></tr></thead>
+              <tbody>
+                <tr><td>Commandes client</td><td><code>commandes Altavia</code></td><td>Orders (filtre)</td></tr>
+                <tr><td>Recherche par PO</td><td><code>PO-2025-0034</code></td><td>Orders</td></tr>
+                <tr><td>Validations en attente</td><td><code>en attente validation BAT</code></td><td>Orders / Documents</td></tr>
+                <tr><td>Trouver fournisseur</td><td><code>imprimeur leaflet A5</code></td><td>Suppliers</td></tr>
+              </tbody>
+            </table>
+            <h4>Supplier</h4>
+            <table className="doc-table">
+              <thead><tr><th>Intent</th><th>Exemple</th><th>Resultat</th></tr></thead>
+              <tbody>
+                <tr><td>Commandes en cours</td><td><code>commandes en production</code></td><td>Orders</td></tr>
+                <tr><td>Specs par ID commande</td><td><code>KZ-2025-1234</code></td><td>Order detail</td></tr>
+                <tr><td>Recherche par devis</td><td><code>DEV-2025-0087</code></td><td>Documents</td></tr>
+                <tr><td>Documents par titre</td><td><code>facture janvier</code></td><td>Documents (titre uniquement)</td></tr>
+                <tr><td>Recherche par reference</td><td><code>REF-PP-2025-012</code></td><td>Orders</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="doc-section">
+            <h3>{'\uD83D\uDD12'} Isolation des donnees & Boundaries</h3>
+            <p>Le systeme de search respecte des boundaries strictes de visibilite par persona :</p>
+            <ul>
+              <li><span className="doc-badge advertiser">Advertiser</span> — Ne voit que les donnees de son workspace (ses commandes, ses documents, ses produits)</li>
+              <li><span className="doc-badge broker">Broker</span> — Voit tous les clients qu'il gere, les commandes associees, et les fournisseurs assignes</li>
+              <li><span className="doc-badge supplier">Supplier</span> — Ne voit que les commandes qui lui sont assignees et ses propres documents</li>
+            </ul>
+            <h4>Regles d'isolation</h4>
+            <ul>
+              <li>Chaque requete de search passe par un filtre ACL (Access Control List) cote API</li>
+              <li>Les resultats sont filtres en fonction du <code>workspace_id</code>, <code>client_id</code>, ou <code>supplier_id</code> de l'utilisateur</li>
+              <li>Aucun cross-tenant data leakage : un advertiser ne peut jamais voir les donnees d'un autre advertiser</li>
+              <li>Les documents partages (BAT, devis) ne sont visibles que par les parties impliquees dans la commande</li>
+            </ul>
+          </div>
+
+          <div className="doc-section">
+            <h3>{'\u2728'} Fonctionnement agentique (V2)</h3>
+            <p>En mode V2 (AI Agent), le search bar devient une interface conversationnelle. Un agent AI interprete l'intention, interroge plusieurs sources, croise les entites, et retourne des reponses synthetisees.</p>
+
+            <h4>Detection d'intent (4 types)</h4>
+            <table className="doc-table">
+              <thead><tr><th>Intent</th><th>Badge</th><th>Declencheurs</th><th>Type de reponse</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Analytics</strong></td>
+                  <td><span className="intent-badge analytics">{'\uD83D\uDCCA'} Analyse</span></td>
+                  <td><code>combien, statut, resume, compare, taux, budget</code></td>
+                  <td>KPIs + graphiques + tableaux</td>
+                </tr>
+                <tr>
+                  <td><strong>Brief Produit</strong></td>
+                  <td><span className="intent-badge brief">{'\uD83D\uDCCB'} Brief</span></td>
+                  <td><code>je veux X flyers, estime le cout, besoin de, devis pour</code></td>
+                  <td>Formulaire brief + estimation + commandes similaires</td>
+                </tr>
+                <tr>
+                  <td><strong>Alerte</strong></td>
+                  <td><span className="intent-badge alert">{'\u26A0\uFE0F'} Alerte</span></td>
+                  <td><code>risque, retard, bloque, probleme, urgent, relancer</code></td>
+                  <td>Tableau alertes + actions proposees</td>
+                </tr>
+                <tr>
+                  <td><strong>Planning</strong></td>
+                  <td><span className="intent-badge planning">{'\uD83D\uDCC5'} Planning</span></td>
+                  <td><code>semaine prochaine, planning, arrivent, volume prevu</code></td>
+                  <td>Timeline + previsions</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h4>Brief Produit (nouveau)</h4>
+            <p>L'agent est capable de transformer une demande en langage naturel en brief technique structure :</p>
+            <ul>
+              <li><code>"Je veux 5000 flyers A5 mat 350g pour Noel"</code> {'\u2192'} Brief avec produit, format, quantite, papier, campagne</li>
+              <li>Les champs extraits automatiquement sont surlignés en violet</li>
+              <li>Estimation tarifaire basee sur l'historique de commandes similaires</li>
+              <li>Affichage de commandes similaires passees pour reference</li>
+              <li>Actions : "Demander un devis" ou "Modifier le brief"</li>
+            </ul>
+
+            <h4>Architecture de l'agent</h4>
+            <div className="doc-code">{`Agent Kazaar Search
+ \u251C\u2500\u2500 tool: search_orders(filters, query)
+ \u251C\u2500\u2500 tool: search_documents(filters, query)
+ \u251C\u2500\u2500 tool: search_products(query, specs)
+ \u251C\u2500\u2500 tool: get_client_summary(client_id)
+ \u251C\u2500\u2500 tool: get_order_details(order_id)
+ \u251C\u2500\u2500 tool: compute_kpi(metric, period, filters)
+ \u251C\u2500\u2500 tool: compare_suppliers(supplier_ids, metrics)
+ \u251C\u2500\u2500 tool: estimate_cost(product_specs)
+ \u251C\u2500\u2500 tool: generate_brief(natural_language_query)
+ \u2514\u2500\u2500 tool: find_similar_orders(specs)`}</div>
+            <h4>Flux de traitement</h4>
+            <ul>
+              <li><strong>1. Intent detection</strong> — Heuristique regex sur la requete : analytics, brief, alert, planning</li>
+              <li><strong>2. Thinking steps</strong> — Etapes de reflexion adaptees a l'intent detecte (visibles pour la transparence)</li>
+              <li><strong>3. Tool selection</strong> — L'agent choisit les tools pertinents en fonction de l'intent</li>
+              <li><strong>4. Data retrieval</strong> — Execution parallele des queries avec respect de l'ACL</li>
+              <li><strong>5. Synthesis</strong> — Le LLM synthetise les resultats en reponse naturelle + KPIs + visualisations</li>
+              <li><strong>6. Action proposals</strong> — L'agent propose des actions contextuelles (relance, export, alerte, devis) avec confirmation explicite</li>
+              <li><strong>7. Follow-up</strong> — Suggestions de questions complementaires cliquables, historique de conversation preserve</li>
+            </ul>
+            <h4>Boundaries agentiques</h4>
+            <ul>
+              <li>L'agent ne peut jamais executer une action sans confirmation utilisateur</li>
+              <li>Toutes les actions proposees sont reversibles ou sans impact destructif</li>
+              <li>L'agent ne peut pas acceder a des donnees hors du perimetre de l'utilisateur</li>
+              <li>Un indicateur de confiance est affiche pour chaque reponse (variable selon l'intent)</li>
+              <li>Les sources sont systematiquement referencees et cliquables</li>
+              <li>L'historique de la conversation est affiche en haut du panneau</li>
+            </ul>
+          </div>
+
+          <div className="doc-section">
+            <h3>{'\uD83D\uDCC1'} Specification technique</h3>
+            <h4>V1 — Smart Keyword Search</h4>
+            <ul>
+              <li><strong>Backend</strong> : Elasticsearch ou equivalent pour full-text + filtrage structure</li>
+              <li><strong>API</strong> : Retourne des resultats groupes par type d'entite (Orders, Products, Documents, Messages, Contacts)</li>
+              <li><strong>Filtres</strong> : Statut, periode, type de produit, client (adaptes au persona)</li>
+              <li><strong>Performance</strong> : Target &lt; 200ms pour les resultats de recherche</li>
+            </ul>
+            <h4>V2 — AI Conversational Search</h4>
+            <ul>
+              <li><strong>Search</strong> : Hybrid search (keyword + vector similarity)</li>
+              <li><strong>Orchestration</strong> : LLM agent avec tool-calling architecture (MCP-style)</li>
+              <li><strong>Streaming</strong> : Reponses en streaming avec indicateur "thinking" pour la transparence</li>
+              <li><strong>Entities</strong> : Orders, Workflows, Products, Specs, Users, Workspaces, Messages, Documents, Prices</li>
+            </ul>
+            <h4>Etats UI a gerer</h4>
+            <ul>
+              <li>Empty state (aucun resultat)</li>
+              <li>Loading / skeleton states</li>
+              <li>Error state (recherche echouee)</li>
+              <li>Resultats partiels (certaines entites trouvees, d'autres non)</li>
+              <li>V2 : Agent thinking / streaming response</li>
+              <li>V2 : Indicateur de confiance sur les reponses AI</li>
+            </ul>
+          </div>
+        </div>
+      );
+    }
+
+    // ============ MAIN APP ============
+    function App() {
+      const [persona, setPersona] = useState('advertiser');
+      const [version, setVersion] = useState('v1');
+      const [searchOpen, setSearchOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [theme, setTheme] = useState('light');
+      const [activePage, setActivePage] = useState('home');
+      const inputRef = useRef();
+
+      const p = PERSONAS[persona];
+
+      const toggleTheme = () => {
+        const next = theme === 'light' ? 'dark' : 'light';
+        setTheme(next);
+        document.documentElement.setAttribute('data-theme', next);
+      };
+
+      const handleSearch = (q) => {
+        setSearchQuery(q || '');
+        setSearchOpen(true);
+      };
+
+      const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && searchQuery.trim()) {
+          setSearchOpen(true);
+        }
+      };
+
+      useEffect(() => {
+        const handler = (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            e.preventDefault();
+            if (searchOpen) {
+              setSearchOpen(false);
+            } else {
+              setActivePage('home');
+              setTimeout(() => inputRef.current?.focus(), 50);
+            }
+          }
+          if (e.key === 'Escape') {
+            setSearchOpen(false);
+          }
+        };
+        window.addEventListener('keydown', handler);
+        return () => window.removeEventListener('keydown', handler);
+      }, [searchOpen]);
+
+      return (
+        <div className="app">
+          <Sidebar persona={persona} activePage={activePage} onNavigate={setActivePage} theme={theme} onToggleTheme={toggleTheme} />
+          <div className="main">
+            <div className="header">
+              <div className="persona-switcher">
+                {Object.entries(PERSONAS).map(([key, val]) => (
+                  <button key={key} className={`persona-btn ${persona === key ? 'active' : ''}`} onClick={() => { setPersona(key); setSearchOpen(false); }}>
+                    {val.role}
+                  </button>
+                ))}
+              </div>
+              <div className="version-toggle">
+                <button className={`version-btn v1 ${version === 'v1' ? 'active' : ''}`} onClick={() => { setVersion('v1'); setSearchOpen(false); }}>
+                  V1 — Keyword
+                </button>
+                <button className={`version-btn v2 ${version === 'v2' ? 'active' : ''}`} onClick={() => { setVersion('v2'); setSearchOpen(false); }}>
+                  V2 — AI Agent
+                </button>
+              </div>
+            </div>
+
+            {activePage === 'docs' && <DocumentationPage />}
+
+            {activePage === 'home' && (
+              <div className="homepage">
+                <div className="hero">
+                  <h2>Welcome {p.name}</h2>
+                  <p>
+                    {version === 'v1'
+                      ? 'Start here by searching for a resource or create a new project right away.'
+                      : 'Posez une question a Kazaar AI pour obtenir des reponses intelligentes.'}
+                  </p>
+                </div>
+
+                <div className="search-container">
+                  <div className="search-bar">
+                    <span className="search-icon">{version === 'v1' ? '\uD83D\uDD0D' : '\u2728'}</span>
+                    <input
+                      ref={inputRef}
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder={version === 'v1' ? PLACEHOLDERS[persona] : 'Posez une question...'}
+                    />
+                    <div className={`search-mode-indicator ${version === 'v1' ? 'classic' : 'ai'}`}>
+                      {version === 'v1' ? '\uD83D\uDD0D Classic' : '\u2728 AI Agent'}
+                    </div>
+                    <div className="search-kbd">
+                      <span className="kbd">Ctrl</span>
+                      <span className="kbd">K</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="suggested-prompts">
+                  {(version === 'v1' ? SUGGESTED[persona] : AI_PROMPTS[persona]).map((s, i) => {
+                    const tooltip = version === 'v1' ? getIdTooltip(s) : null;
+                    return tooltip ? (
+                      <div key={i} className="prompt-chip-wrapper">
+                        <div className="prompt-chip-tooltip">{tooltip}</div>
+                        <button className="prompt-chip" onClick={() => handleSearch(s)}>{s}</button>
+                      </div>
+                    ) : (
+                      <button key={i} className="prompt-chip" onClick={() => handleSearch(s)}>
+                        {version === 'v2' ? '\u2728 ' : ''}{s}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="quick-cards">
+                  <div className="quick-card" onClick={() => handleSearch('')}>
+                    <div className="quick-card-icon">{'\uD83D\uDCE6'}</div>
+                    <h3>Place an order</h3>
+                    <p>Start now by selecting products and configuring your order.</p>
+                  </div>
+                  <div className="quick-card" onClick={() => handleSearch('')}>
+                    <div className="quick-card-icon">{'\uD83D\uDCDA'}</div>
+                    <h3>Browse the catalogue</h3>
+                    <p>Browse the catalogue to find the best product for your project.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {searchOpen && version === 'v1' && (
+            <V1SearchResults query={searchQuery} onClose={() => setSearchOpen(false)} persona={persona} />
+          )}
+          {searchOpen && version === 'v2' && (
+            <V2AISearch query={searchQuery} onClose={() => setSearchOpen(false)} persona={persona} />
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
